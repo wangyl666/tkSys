@@ -1,0 +1,22 @@
+package com.questionbank.mapper;
+
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.questionbank.entity.Question;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
+
+@Mapper
+public interface QuestionMapper extends BaseMapper<Question> {
+
+    @Select("SELECT q.*, s.name as subject_name, qt.name as question_type_name, qt.code as question_type_code " +
+            "FROM question q " +
+            "LEFT JOIN subject s ON q.subject_id = s.id " +
+            "LEFT JOIN question_type qt ON q.question_type_id = qt.id " +
+            "${ew.customSqlSegment}")
+    List<Question> selectQuestionWithDetails(@Param(Constants.WRAPPER) Wrapper<Question> queryWrapper);
+}
