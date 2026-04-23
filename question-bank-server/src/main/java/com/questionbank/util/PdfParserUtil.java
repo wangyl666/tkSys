@@ -4,21 +4,15 @@ import com.questionbank.dto.ImportQuestionDTO;
 import com.questionbank.common.BusinessException;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 @Component
 public class PdfParserUtil {
-
-    private static final Logger logger = LoggerFactory.getLogger(PdfParserUtil.class);
 
     private static final String QUESTION_TYPE = "【题目类型】";
     private static final String SUBJECT = "【科目】";
@@ -29,61 +23,22 @@ public class PdfParserUtil {
     private static final String ANALYSIS = "【解析】";
     private static final String SEPARATOR = "---";
 
-    private static final Pattern QUESTION_NUMBER_PATTERN = Pattern.compile(
-            "^(\\d+)[.．、\\s]+|" +
-            "^[(（]\\d+[)）]\\s*|" +
-            "^\\d+\\s*[.．]\\s*"
-    );
-
-    private static final Pattern OPTION_PATTERN = Pattern.compile(
-            "^\\s*([A-Za-z])[.．:：\\s]+(.+)$"
-    );
-
-    private static final Pattern ANSWER_PATTERN = Pattern.compile(
-            "正确答案[:：\\s]*([A-Za-z,，\\s]+)|" +
-            "答案[:：\\s]*([A-Za-z,，\\s]+)|" +
-            "参考答案[:：\\s]*([A-Za-z,，\\s]+)"
-    );
-
     public List<ImportQuestionDTO> parsePdf(InputStream inputStream) throws IOException {
         List<ImportQuestionDTO> questions = new ArrayList<>();
         
         try (PDDocument document = PDDocument.load(inputStream)) {
             PDFTextStripper stripper = new PDFTextStripper();
-            stripper.setSortByPosition(true);
             String fullText = stripper.getText(document);
             
-            logger.info("PDF解析文本长度: {} 字符", fullText.length());
+            String[] questionBlocks = fullText.split("---");
             
-            if (fullText.contains(QUESTION_TYPE) || fullText.contains("---")) {
-                logger.info("检测到带【】标记的格式，使用标准解析方式");
-                questions = parseStandardFormat(fullText);
-            } else {
-                logger.info("检测到通用题库格式，使用通用解析方式");
-                questions = parseGeneralFormat(fullText);
-            }
-            
-            logger.info("共解析到 {} 道题目", questions.size());
-            
-        } catch (Exception e) {
-            logger.error("PDF解析异常: ", e);
-            throw new BusinessException("PDF文件解析失败：" + e.getMessage());
-        }
-        
-        return questions;
-    }
-
-    private List<ImportQuestionDTO> parseStandardFormat(String fullText) {
-        List<ImportQuestionDTO> questions = new ArrayList<>();
-        
-        String[] questionBlocks = fullText.split("---");
-        
-        for (String block : questionBlocks) {
-            String trimmedBlock = block.trim();
-            if (StringUtils.hasText(trimmedBlock)) {
-                ImportQuestionDTO question = parseStandardQuestionBlock(trimmedBlock);
-                if (question != null) {
-                    questions.add(question);
+            for (String block : questionBlocks) {
+                String trimmedBlock = block.trim();
+                if (StringUtils.hasText(trimmedBlock)) {
+                    ImportQuestionDTO question = parseQuestionBlock(trimmedBlock);
+                    if (question != null) {
+                        questions.add(question);
+                    }
                 }
             }
         }
@@ -91,7 +46,7 @@ public class PdfParserUtil {
         return questions;
     }
 
-    private ImportQuestionDTO parseStandardQuestionBlock(String block) {
+    private ImportQuestionDTO parseQuestionBlock(String block) {
         ImportQuestionDTO question = new ImportQuestionDTO();
         
         Map<String, String> fieldMap = extractFields(block);
@@ -166,147 +121,6 @@ public class PdfParserUtil {
         }
         
         return fieldMap;
-    }
-
-    private List<ImportQuestionDTO> parseGeneralFormat(String fullText) {
-        List<ImportQuestionDTO> questions = new ArrayList<>();
-        
-        String[] lines = fullText.split("\n");
-        List<String> cleanedLines = new ArrayList<>();
-        
-        for (String line : lines) {
-            String trimmed = line.trim();
-            if (StringUtils.hasText(trimmed)) {
-                cleanedLines.add(trimmed);
-            }
-        }
-        
-        List<Integer> questionStartIndices = new ArrayList<>();
-        for (int i = 0; i < cleanedLines.size(); i++) {
-            String line = cleanedLines.get(i);
-            if (isQuestionStart(line)) {
-                questionStartIndices.add(i);
-            }
-        }
-        
-        if (questionStartIndices.isEmpty()) {
-            return questions;
-        }
-        
-        for (int i = 0; i < questionStartIndices.size(); i++) {
-            int startIdx = questionStartIndices.get(i);
-            int endIdx = (i < questionStartIndices.size() - 1) ? questionStartIndices.get(i + 1) : cleanedLines.size();
-            
-            List<String> questionLines = cleanedLines.subList(startIdx, endIdx);
-            ImportQuestionDTO question = parseGeneralQuestion(questionLines);
-            
-            if (question != null && StringUtils.hasText(question.getContent())) {
-                questions.add(question);
-            }
-        }
-        
-        return questions;
-    }
-
-    private boolean isQuestionStart(String line) {
-        if (!StringUtils.hasText(line)) {
-            return false;
-        }
-        
-        Matcher matcher = QUESTION_NUMBER_PATTERN.matcher(line);
-        return matcher.find();
-    }
-
-    private ImportQuestionDTO parseGeneralQuestion(List<String> lines) {
-        if (lines == null || lines.isEmpty()) {
-            return null;
-        }
-        
-        ImportQuestionDTO question = new ImportQuestionDTO();
-        StringBuilder contentBuilder = new StringBuilder();
-        List<String> options = new ArrayList<>();
-        String correctAnswer = null;
-        StringBuilder analysisBuilder = new StringBuilder();
-        
-        int phase = 0;
-        StringBuilder currentOption = null;
-        
-        for (String line : lines) {
-            Matcher optionMatcher = OPTION_PATTERN.matcher(line);
-            
-            if (optionMatcher.matches()) {
-                phase = 1;
-                if (currentOption != null) {
-                    options.add(currentOption.toString().trim());
-                }
-                currentOption = new StringBuilder(line);
-                continue;
-            }
-            
-            Matcher answerMatcher = ANSWER_PATTERN.matcher(line);
-            if (answerMatcher.find()) {
-                phase = 2;
-                if (currentOption != null) {
-                    options.add(currentOption.toString().trim());
-                    currentOption = null;
-                }
-                
-                String answer = answerMatcher.group(1);
-                if (answer == null) answer = answerMatcher.group(2);
-                if (answer == null) answer = answerMatcher.group(3);
-                
-                if (answer != null) {
-                    correctAnswer = answer.trim().toUpperCase();
-                }
-                continue;
-            }
-            
-            if (phase == 0) {
-                if (contentBuilder.length() > 0) {
-                    contentBuilder.append(" ");
-                }
-                contentBuilder.append(line);
-            } else if (phase == 1 && currentOption != null) {
-                currentOption.append(" ").append(line);
-            } else if (phase == 2) {
-                if (analysisBuilder.length() > 0) {
-                    analysisBuilder.append(" ");
-                }
-                analysisBuilder.append(line);
-            }
-        }
-        
-        if (currentOption != null) {
-            options.add(currentOption.toString().trim());
-        }
-        
-        String rawContent = contentBuilder.toString().trim();
-        Matcher numberMatcher = QUESTION_NUMBER_PATTERN.matcher(rawContent);
-        if (numberMatcher.find()) {
-            rawContent = numberMatcher.replaceFirst("").trim();
-        }
-        
-        question.setContent(rawContent);
-        question.setQuestionTypeName("单选题");
-        question.setSubjectName("未分类");
-        
-        if (!options.isEmpty()) {
-            question.setOptions(com.alibaba.fastjson.JSON.toJSONString(options));
-            
-            if (correctAnswer != null && correctAnswer.length() > 1) {
-                question.setQuestionTypeName("多选题");
-            }
-        }
-        
-        if (correctAnswer != null) {
-            question.setCorrectAnswer(correctAnswer);
-        }
-        
-        if (analysisBuilder.length() > 0) {
-            question.setAnalysis(analysisBuilder.toString().trim());
-        }
-        
-        return question;
     }
 
     private List<String> parseOptions(String optionsText) {
