@@ -10,6 +10,8 @@ import org.springframework.util.StringUtils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Component
 public class PdfParserUtil {
@@ -23,6 +25,10 @@ public class PdfParserUtil {
     private static final String ANALYSIS = "【解析】";
     private static final String SEPARATOR = "---";
 
+    private static final Pattern QUESTION_NUMBER_PATTERN = Pattern.compile("^\\d+[.．、]\\s*");
+    private static final Pattern OPTION_PATTERN = Pattern.compile("^([A-Z])[.．:：]\\s*(.+)$");
+    private static final Pattern CORRECT_ANSWER_PATTERN = Pattern.compile("^正确答案[：:]\\s*([A-Za-z,，\\s]+)$");
+
     public List<ImportQuestionDTO> parsePdf(InputStream inputStream) throws IOException {
         List<ImportQuestionDTO> questions = new ArrayList<>();
         
@@ -30,15 +36,31 @@ public class PdfParserUtil {
             PDFTextStripper stripper = new PDFTextStripper();
             String fullText = stripper.getText(document);
             
-            String[] questionBlocks = fullText.split("---");
-            
-            for (String block : questionBlocks) {
-                String trimmedBlock = block.trim();
-                if (StringUtils.hasText(trimmedBlock)) {
-                    ImportQuestionDTO question = parseQuestionBlock(trimmedBlock);
-                    if (question != null) {
-                        questions.add(question);
-                    }
+            if (isMarkedFormat(fullText)) {
+                questions = parseMarkedFormat(fullText);
+            } else {
+                questions = parseNaturalFormat(fullText);
+            }
+        }
+        
+        return questions;
+    }
+
+    private boolean isMarkedFormat(String text) {
+        return text.contains(QUESTION_TYPE) || text.contains(CONTENT);
+    }
+
+    private List<ImportQuestionDTO> parseMarkedFormat(String fullText) {
+        List<ImportQuestionDTO> questions = new ArrayList<>();
+        
+        String[] questionBlocks = fullText.split("---");
+        
+        for (String block : questionBlocks) {
+            String trimmedBlock = block.trim();
+            if (StringUtils.hasText(trimmedBlock)) {
+                ImportQuestionDTO question = parseMarkedQuestionBlock(trimmedBlock);
+                if (question != null) {
+                    questions.add(question);
                 }
             }
         }
@@ -46,7 +68,7 @@ public class PdfParserUtil {
         return questions;
     }
 
-    private ImportQuestionDTO parseQuestionBlock(String block) {
+    private ImportQuestionDTO parseMarkedQuestionBlock(String block) {
         ImportQuestionDTO question = new ImportQuestionDTO();
         
         Map<String, String> fieldMap = extractFields(block);
@@ -88,6 +110,161 @@ public class PdfParserUtil {
         }
         
         return question;
+    }
+
+    private List<ImportQuestionDTO> parseNaturalFormat(String fullText) {
+        List<ImportQuestionDTO> questions = new ArrayList<>();
+        
+        String[] lines = fullText.split("\\r?\\n");
+        List<String> normalizedLines = new ArrayList<>();
+        
+        for (String line : lines) {
+            String trimmed = line.trim();
+            if (StringUtils.hasText(trimmed)) {
+                normalizedLines.add(trimmed);
+            }
+        }
+        
+        List<List<String>> questionBlocks = splitIntoQuestionBlocks(normalizedLines);
+        
+        for (List<String> block : questionBlocks) {
+            ImportQuestionDTO question = parseNaturalQuestionBlock(block);
+            if (question != null) {
+                questions.add(question);
+            }
+        }
+        
+        return questions;
+    }
+
+    private List<List<String>> splitIntoQuestionBlocks(List<String> lines) {
+        List<List<String>> blocks = new ArrayList<>();
+        List<String> currentBlock = null;
+        
+        for (String line : lines) {
+            if (isQuestionStart(line)) {
+                if (currentBlock != null && !currentBlock.isEmpty()) {
+                    blocks.add(currentBlock);
+                }
+                currentBlock = new ArrayList<>();
+            }
+            if (currentBlock != null) {
+                currentBlock.add(line);
+            }
+        }
+        
+        if (currentBlock != null && !currentBlock.isEmpty()) {
+            blocks.add(currentBlock);
+        }
+        
+        return blocks;
+    }
+
+    private boolean isQuestionStart(String line) {
+        Matcher matcher = QUESTION_NUMBER_PATTERN.matcher(line);
+        if (matcher.find()) {
+            String afterNumber = line.substring(matcher.end()).trim();
+            return !isOptionLine(afterNumber) && !isCorrectAnswerLine(afterNumber);
+        }
+        return false;
+    }
+
+    private boolean isOptionLine(String line) {
+        return OPTION_PATTERN.matcher(line).matches();
+    }
+
+    private boolean isCorrectAnswerLine(String line) {
+        return CORRECT_ANSWER_PATTERN.matcher(line).matches();
+    }
+
+    private ImportQuestionDTO parseNaturalQuestionBlock(List<String> block) {
+        if (block == null || block.isEmpty()) {
+            return null;
+        }
+        
+        ImportQuestionDTO question = new ImportQuestionDTO();
+        StringBuilder contentBuilder = new StringBuilder();
+        List<String> options = new ArrayList<>();
+        String correctAnswer = null;
+        boolean inOptions = false;
+        
+        for (int i = 0; i < block.size(); i++) {
+            String line = block.get(i);
+            
+            if (i == 0) {
+                Matcher numberMatcher = QUESTION_NUMBER_PATTERN.matcher(line);
+                if (numberMatcher.find()) {
+                    line = line.substring(numberMatcher.end()).trim();
+                }
+            }
+            
+            Matcher optionMatcher = OPTION_PATTERN.matcher(line);
+            Matcher answerMatcher = CORRECT_ANSWER_PATTERN.matcher(line);
+            
+            if (answerMatcher.matches()) {
+                correctAnswer = answerMatcher.group(1).trim().toUpperCase();
+                correctAnswer = correctAnswer.replaceAll("[,，\\s]+", "");
+                inOptions = false;
+            } else if (optionMatcher.matches()) {
+                inOptions = true;
+                options.add(line);
+            } else if (inOptions) {
+                if (!options.isEmpty()) {
+                    String lastOption = options.get(options.size() - 1);
+                    options.set(options.size() - 1, lastOption + " " + line);
+                }
+            } else {
+                if (contentBuilder.length() > 0) {
+                    contentBuilder.append(" ");
+                }
+                contentBuilder.append(line);
+            }
+        }
+        
+        String content = contentBuilder.toString().trim();
+        if (!StringUtils.hasText(content)) {
+            return null;
+        }
+        question.setContent(content);
+        
+        if (!options.isEmpty()) {
+            question.setOptions(com.alibaba.fastjson.JSON.toJSONString(options));
+        }
+        
+        if (StringUtils.hasText(correctAnswer)) {
+            question.setCorrectAnswer(correctAnswer);
+        }
+        
+        String questionType = inferQuestionType(options, correctAnswer);
+        question.setQuestionTypeName(questionType);
+        
+        return question;
+    }
+
+    private String inferQuestionType(List<String> options, String correctAnswer) {
+        if (options == null || options.isEmpty()) {
+            if (correctAnswer != null && (correctAnswer.equals("对") || correctAnswer.equals("错") || 
+                correctAnswer.equals("正确") || correctAnswer.equals("错误") ||
+                correctAnswer.equals("√") || correctAnswer.equals("×"))) {
+                return "判断题";
+            }
+            return "简答题";
+        }
+        
+        if (correctAnswer != null && correctAnswer.length() > 1) {
+            return "多选题";
+        }
+        
+        if (options.size() == 2) {
+            String opt1 = options.get(0).toLowerCase();
+            String opt2 = options.get(1).toLowerCase();
+            if ((opt1.contains("对") || opt1.contains("正确") || opt1.contains("√")) &&
+                (opt2.contains("错") || opt2.contains("错误") || opt2.contains("×"))) {
+                return "判断题";
+            }
+        }
+        
+        return "单选题";
     }
 
     private Map<String, String> extractFields(String block) {
