@@ -1,7 +1,9 @@
 package com.questionbank.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -45,17 +47,14 @@ public class User implements UserDetails {
     @TableField(exist = false)
     private List<Role> roles = new ArrayList<>();
     
-    @TableField("role_codes")
-    private String roleCodesStr;
-    
-    @TableField(exist = false)
-    private List<String> roleCodes = new ArrayList<>();
+    @Getter(AccessLevel.NONE)
+    private String roleCodes;
 
     public List<String> getRoleCodes() {
-        if (this.roleCodesStr != null && !this.roleCodesStr.isEmpty() && (this.roleCodes == null || this.roleCodes.isEmpty())) {
-            this.roleCodes = Arrays.asList(this.roleCodesStr.split(","));
+        if (this.roleCodes != null && !this.roleCodes.isEmpty()) {
+            return Arrays.asList(this.roleCodes.split(","));
         }
-        return this.roleCodes;
+        return new ArrayList<>();
     }
 
     @Override
