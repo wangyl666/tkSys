@@ -192,8 +192,8 @@
         :page-sizes="[10, 20, 50]"
         :total="questionPagination.total"
         layout="total, sizes, prev, pager, next, jumper"
-        @size-change="fetchQuestionList"
-        @current-change="fetchQuestionList"
+        @size-change="(size) => fetchQuestionList(undefined, size)"
+        @current-change="(page) => fetchQuestionList(page)"
         style="margin-top: 15px; justify-content: flex-end"
       />
       <template #footer>
@@ -340,7 +340,14 @@ const fetchQuestionTypeList = async () => {
   }
 }
 
-const fetchQuestionList = async () => {
+const fetchQuestionList = async (pageNum, pageSize) => {
+  if (pageNum !== undefined) {
+    questionPagination.pageNum = pageNum
+  }
+  if (pageSize !== undefined) {
+    questionPagination.pageSize = pageSize
+  }
+  
   questionLoading.value = true
   try {
     const res = await getQuestionPage({
