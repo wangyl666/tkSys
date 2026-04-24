@@ -8,6 +8,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -44,12 +45,22 @@ public class User implements UserDetails {
     @TableField(exist = false)
     private List<Role> roles = new ArrayList<>();
     
+    @TableField("role_codes")
+    private String roleCodesStr;
+    
     @TableField(exist = false)
     private List<String> roleCodes = new ArrayList<>();
 
+    public List<String> getRoleCodes() {
+        if (this.roleCodesStr != null && !this.roleCodesStr.isEmpty() && (this.roleCodes == null || this.roleCodes.isEmpty())) {
+            this.roleCodes = Arrays.asList(this.roleCodesStr.split(","));
+        }
+        return this.roleCodes;
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return roleCodes.stream()
+        return getRoleCodes().stream()
                 .map(code -> new SimpleGrantedAuthority("ROLE_" + code))
                 .collect(Collectors.toList());
     }
