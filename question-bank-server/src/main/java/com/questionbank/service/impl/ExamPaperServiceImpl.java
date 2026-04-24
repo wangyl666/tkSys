@@ -48,20 +48,7 @@ public class ExamPaperServiceImpl implements ExamPaperService {
         }
         wrapper.orderByDesc(ExamPaper::getCreateTime);
         
-        List<ExamPaper> records = examPaperMapper.selectExamPaperWithDetails(wrapper);
-        page.setRecords(records);
-        
-        LambdaQueryWrapper<ExamPaper> countWrapper = new LambdaQueryWrapper<>();
-        if (subjectId != null) {
-            countWrapper.eq(ExamPaper::getSubjectId, subjectId);
-        }
-        if (StringUtils.hasText(keyword)) {
-            countWrapper.like(ExamPaper::getTitle, keyword);
-        }
-        Long total = examPaperMapper.selectCount(countWrapper);
-        page.setTotal(total != null ? total : 0L);
-        
-        return page;
+        return examPaperMapper.selectExamPaperWithDetails(page, wrapper);
     }
 
     @Override

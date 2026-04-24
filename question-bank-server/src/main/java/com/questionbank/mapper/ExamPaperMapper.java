@@ -3,6 +3,7 @@ package com.questionbank.mapper;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.questionbank.entity.ExamPaper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -20,4 +21,12 @@ public interface ExamPaperMapper extends BaseMapper<ExamPaper> {
             "LEFT JOIN user u ON ep.create_user_id = u.id " +
             "${ew.customSqlSegment}")
     List<ExamPaper> selectExamPaperWithDetails(@Param(Constants.WRAPPER) Wrapper<ExamPaper> queryWrapper);
+
+    @Select("SELECT ep.*, s.name as subject_name, u.nickname as create_user_name, " +
+            "(SELECT COUNT(*) FROM exam_paper_question epq WHERE epq.exam_paper_id = ep.id) as question_count " +
+            "FROM exam_paper ep " +
+            "LEFT JOIN subject s ON ep.subject_id = s.id " +
+            "LEFT JOIN user u ON ep.create_user_id = u.id " +
+            "${ew.customSqlSegment}")
+    Page<ExamPaper> selectExamPaperWithDetails(Page<ExamPaper> page, @Param(Constants.WRAPPER) Wrapper<ExamPaper> queryWrapper);
 }
