@@ -310,8 +310,9 @@ const fetchData = async () => {
       subjectId: searchForm.subjectId,
       keyword: searchForm.keyword
     })
-    tableData.value = res.data.records || []
-    pagination.total = res.data.total || 0
+    const records = res.data?.records || []
+    tableData.value = Array.isArray(records) ? records.filter(item => item !== null && item !== undefined) : []
+    pagination.total = res.data?.total || 0
   } catch (error) {
     console.error('获取试卷列表失败:', error)
   } finally {
@@ -322,7 +323,8 @@ const fetchData = async () => {
 const fetchSubjectList = async () => {
   try {
     const res = await getSubjectList()
-    subjectList.value = res.data || []
+    const data = res.data || []
+    subjectList.value = Array.isArray(data) ? data.filter(item => item !== null && item !== undefined) : []
   } catch (error) {
     console.error('获取科目列表失败:', error)
   }
@@ -331,7 +333,8 @@ const fetchSubjectList = async () => {
 const fetchQuestionTypeList = async () => {
   try {
     const res = await getQuestionTypeList()
-    questionTypeList.value = res.data || []
+    const data = res.data || []
+    questionTypeList.value = Array.isArray(data) ? data.filter(item => item !== null && item !== undefined) : []
   } catch (error) {
     console.error('获取题型列表失败:', error)
   }
@@ -346,8 +349,9 @@ const fetchQuestionList = async () => {
       subjectId: questionSearchForm.subjectId,
       questionTypeId: questionSearchForm.questionTypeId
     })
-    questionList.value = res.data.records || []
-    questionPagination.total = res.data.total || 0
+    const records = res.data?.records || []
+    questionList.value = Array.isArray(records) ? records.filter(item => item !== null && item !== undefined) : []
+    questionPagination.total = res.data?.total || 0
   } catch (error) {
     console.error('获取题目列表失败:', error)
     ElMessage.error('获取题目列表失败: ' + (error.message || '未知错误'))
