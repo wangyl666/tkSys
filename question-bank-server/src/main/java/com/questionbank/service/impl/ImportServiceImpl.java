@@ -11,6 +11,7 @@ import com.questionbank.mapper.QuestionMapper;
 import com.questionbank.mapper.QuestionTypeMapper;
 import com.questionbank.mapper.SubjectMapper;
 import com.questionbank.service.ImportService;
+import com.questionbank.util.PdfParserUtil;
 import com.questionbank.util.WordParserUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,9 @@ public class ImportServiceImpl implements ImportService {
 
     @Autowired
     private WordParserUtil wordParserUtil;
+
+    @Autowired
+    private PdfParserUtil pdfParserUtil;
 
     @Autowired
     private SubjectMapper subjectMapper;
@@ -42,12 +46,26 @@ public class ImportServiceImpl implements ImportService {
         }
         
         String originalFilename = file.getOriginalFilename();
-        if (originalFilename == null || !originalFilename.toLowerCase().endsWith(".docx")) {
-            throw new BusinessException("仅支持.docx格式的Word文件");
+        if (originalFilename == null) {
+            throw new BusinessException("文件名不能为空");
+        }
+        
+        String lowerFilename = originalFilename.toLowerCase();
+        boolean isDocx = lowerFilename.endsWith(".docx");
+        boolean isPdf = lowerFilename.endsWith(".pdf");
+        
+        if (!isDocx && !isPdf) {
+            throw new BusinessException("仅支持.docx格式的Word文件和.pdf格式的PDF文件");
         }
         
         try {
-            List<ImportQuestionDTO> questions = wordParserUtil.parseWord(file.getInputStream());
+            List<ImportQuestionDTO> questions;
+            
+            if (isDocx) {
+                questions = wordParserUtil.parseWord(file.getInputStream());
+            } else {
+                questions = pdfParserUtil.parsePdf(file.getInputStream());
+            }
             
             if (questions.isEmpty()) {
                 throw new BusinessException("未解析到有效的题目，请检查文件格式");
