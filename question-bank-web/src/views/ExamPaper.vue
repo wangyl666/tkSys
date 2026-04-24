@@ -148,7 +148,7 @@
       </template>
     </el-dialog>
     
-    <el-dialog v-model="questionDialogVisible" title="选择题目" width="900px">
+    <el-dialog v-model="questionDialogVisible" title="选择题目" width="900px" append-to-body>
       <el-form :inline="true" :model="questionSearchForm" class="search-form">
         <el-form-item label="科目">
           <el-select v-model="questionSearchForm.subjectId" placeholder="请选择科目" clearable>
@@ -350,6 +350,7 @@ const fetchQuestionList = async () => {
     questionPagination.total = res.data.total || 0
   } catch (error) {
     console.error('获取题目列表失败:', error)
+    ElMessage.error('获取题目列表失败: ' + (error.message || '未知错误'))
   } finally {
     questionLoading.value = false
   }
@@ -405,8 +406,8 @@ const handleSelectQuestions = () => {
   tempSelectedQuestions.value = [...selectedQuestions.value]
   questionSearchForm.subjectId = form.subjectId
   questionPagination.pageNum = 1
-  fetchQuestionList()
   questionDialogVisible.value = true
+  fetchQuestionList()
 }
 
 const handleQuestionSelectionChange = (selection) => {
