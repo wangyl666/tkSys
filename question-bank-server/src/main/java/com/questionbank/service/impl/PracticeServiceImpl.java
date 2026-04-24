@@ -135,7 +135,7 @@ public class PracticeServiceImpl implements PracticeService {
         
         Map<Long, String> answerMap = new HashMap<>();
         if (dto.getAnswers() != null) {
-            for (var answer : dto.getAnswers()) {
+            for (AnswerDTO answer : dto.getAnswers()) {
                 answerMap.put(answer.getQuestionId(), answer.getUserAnswer());
             }
         }
