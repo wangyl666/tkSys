@@ -399,7 +399,7 @@ const handleAdd = () => {
   dialogVisible.value = true
 }
 
-const handleEdit = (row) => {
+const handleEdit = async (row) => {
   dialogTitle.value = '编辑试卷'
   form.id = row.id
   form.title = row.title
@@ -410,6 +410,14 @@ const handleEdit = (row) => {
   form.passScore = row.passScore
   form.status = row.status
   selectedQuestions.value = []
+  
+  try {
+    const res = await getExamPaperQuestions(row.id)
+    selectedQuestions.value = res.data || []
+  } catch (error) {
+    console.error('获取试卷题目失败:', error)
+  }
+  
   dialogVisible.value = true
 }
 

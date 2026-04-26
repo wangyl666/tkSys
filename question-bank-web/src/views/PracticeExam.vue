@@ -264,7 +264,10 @@ onMounted(async () => {
     }
     
     const res = await startPractice(params)
-    questions.value = res.data || []
+    const data = res.data || []
+    questions.value = Array.isArray(data) 
+      ? data.filter(q => q !== null && q !== undefined && q.id !== null && q.id !== undefined) 
+      : []
     
     if (questions.value.length === 0) {
       ElMessage.warning('没有找到符合条件的题目')
@@ -273,7 +276,7 @@ onMounted(async () => {
     }
     
     const firstQuestion = questions.value[0]
-    if (firstQuestion.practiceRecordId) {
+    if (firstQuestion && firstQuestion.practiceRecordId) {
       practiceRecordId.value = firstQuestion.practiceRecordId
     }
   } catch (error) {

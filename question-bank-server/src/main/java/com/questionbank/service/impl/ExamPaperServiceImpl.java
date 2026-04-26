@@ -78,7 +78,25 @@ public class ExamPaperServiceImpl implements ExamPaperService {
                 .map(ExamPaperQuestion::getQuestionId)
                 .collect(Collectors.toList());
         
-        return questionMapper.selectBatchIds(questionIds);
+        List<Question> questions = questionMapper.selectBatchIds(questionIds);
+        
+        if (questions == null || questions.isEmpty()) {
+            return new ArrayList<>();
+        }
+        
+        Map<Long, Question> questionMap = questions.stream()
+                .filter(q -> q != null && q.getId() != null)
+                .collect(Collectors.toMap(Question::getId, q -> q, (q1, q2) -> q1));
+        
+        List<Question> orderedQuestions = new ArrayList<>();
+        for (Long questionId : questionIds) {
+            Question question = questionMap.get(questionId);
+            if (question != null) {
+                orderedQuestions.add(question);
+            }
+        }
+        
+        return orderedQuestions;
     }
 
     @Override

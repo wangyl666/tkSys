@@ -203,7 +203,10 @@ const fetchSubjectList = async () => {
 const fetchQuestionTypeList = async () => {
   try {
     const res = await getQuestionTypeList()
-    questionTypeList.value = res.data || []
+    const data = res.data || []
+    questionTypeList.value = Array.isArray(data) 
+      ? data.filter(item => item !== null && item !== undefined) 
+      : []
   } catch (error) {
     console.error('获取题型列表失败:', error)
   }
@@ -217,8 +220,11 @@ const fetchExamPaperList = async () => {
       pageSize: examPagination.pageSize,
       subjectId: examSearchForm.subjectId
     })
-    examPaperList.value = (res.data.records || []).filter(p => p.status === 1)
-    examPagination.total = res.data.total || 0
+    const records = res.data?.records || []
+    examPaperList.value = Array.isArray(records) 
+      ? records.filter(p => p !== null && p !== undefined && p.status === 1) 
+      : []
+    examPagination.total = res.data?.total || 0
   } catch (error) {
     console.error('获取试卷列表失败:', error)
   } finally {
