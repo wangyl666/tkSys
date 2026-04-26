@@ -23,7 +23,7 @@
           <span>{{ question.content }}</span>
         </div>
         
-        <div class="question-options" v-if="question.options">
+        <div class="question-options">
           <template v-if="isSingleChoice">
             <el-radio-group v-model="userAnswer">
               <el-radio

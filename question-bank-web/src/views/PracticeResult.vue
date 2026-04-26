@@ -50,7 +50,7 @@
           >
             <div class="question-header">
               <div class="question-index">
-                <el-tag :type="detail.isCorrect ? 'success' : 'danger" size="small">
+                <el-tag :type="detail.isCorrect ? 'success' : 'danger'" size="small">
                   {{ index + 1 }}
                 </el-tag>
                 <span class="question-type">
