@@ -90,10 +90,7 @@ public class PracticeServiceImpl implements PracticeService {
                 .map(ExamPaperQuestion::getQuestionId)
                 .collect(Collectors.toList());
         
-        LambdaQueryWrapper<Question> questionWrapper = new LambdaQueryWrapper<>();
-        questionWrapper.in(Question::getId, questionIds);
-        
-        List<Question> questions = questionMapper.selectQuestionWithDetails(questionWrapper);
+        List<Question> questions = questionMapper.selectQuestionsWithDetailsByIds(questionIds);
         
         if (questions == null || questions.isEmpty()) {
             return new ArrayList<>();
