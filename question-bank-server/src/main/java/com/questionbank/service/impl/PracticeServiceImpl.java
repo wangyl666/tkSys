@@ -322,10 +322,7 @@ public class PracticeServiceImpl implements PracticeService {
                     .collect(Collectors.toList());
             
             if (!questionIds.isEmpty()) {
-                LambdaQueryWrapper<Question> questionWrapper = new LambdaQueryWrapper<>();
-                questionWrapper.in(Question::getId, questionIds);
-                
-                List<Question> questions = questionMapper.selectQuestionWithDetails(questionWrapper);
+                List<Question> questions = questionMapper.selectQuestionsWithDetailsByIds(questionIds);
                 Map<Long, Question> questionMap = questions.stream()
                         .filter(q -> q != null && q.getId() != null)
                         .collect(Collectors.toMap(Question::getId, q -> q, (q1, q2) -> q1));
