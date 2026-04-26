@@ -39,4 +39,7 @@ public class Question {
     
     @TableField(exist = false)
     private String questionTypeCode;
+    
+    @TableField(exist = false)
+    private Long practiceRecordId;
 }
