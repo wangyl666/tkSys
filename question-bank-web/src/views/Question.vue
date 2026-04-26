@@ -222,6 +222,7 @@ const form = reactive({
   id: null,
   subjectId: null,
   questionTypeId: null,
+  questionTypeCode: null,
   content: '',
   options: '',
   correctAnswer: '',
@@ -241,23 +242,20 @@ const rules = {
 }
 
 const isChoiceType = computed(() => {
-  const type = typeList.value.find(t => t.id === form.questionTypeId)
-  return type && ['SINGLE_CHOICE', 'MULTIPLE_CHOICE'].includes(type.code)
+  const code = form.questionTypeCode
+  return code && ['SINGLE_CHOICE', 'MULTIPLE_CHOICE'].includes(code)
 })
 
 const isSingleChoice = computed(() => {
-  const type = typeList.value.find(t => t.id === form.questionTypeId)
-  return type && type.code === 'SINGLE_CHOICE'
+  return form.questionTypeCode === 'SINGLE_CHOICE'
 })
 
 const isMultipleChoice = computed(() => {
-  const type = typeList.value.find(t => t.id === form.questionTypeId)
-  return type && type.code === 'MULTIPLE_CHOICE'
+  return form.questionTypeCode === 'MULTIPLE_CHOICE'
 })
 
 const isTrueFalse = computed(() => {
-  const type = typeList.value.find(t => t.id === form.questionTypeId)
-  return type && type.code === 'TRUE_FALSE'
+  return form.questionTypeCode === 'TRUE_FALSE'
 })
 
 const formatTime = (time) => {
@@ -325,6 +323,11 @@ const handleReset = () => {
 }
 
 const handleTypeChange = () => {
+  const selectedType = typeList.value.find(t => t.id === form.questionTypeId)
+  if (selectedType) {
+    form.questionTypeCode = selectedType.code
+  }
+  
   if (isSingleChoice.value) {
     if (optionsList.value.length < 2) {
       optionsList.value = ['', '', '', '']
@@ -369,6 +372,7 @@ const resetForm = () => {
   form.id = null
   form.subjectId = null
   form.questionTypeId = null
+  form.questionTypeCode = null
   form.content = ''
   form.options = ''
   form.correctAnswer = ''
@@ -388,6 +392,7 @@ const handleEdit = (row) => {
   form.id = row.id
   form.subjectId = row.subjectId
   form.questionTypeId = row.questionTypeId
+  form.questionTypeCode = row.questionTypeCode
   form.content = row.content
   form.options = row.options || ''
   form.correctAnswer = row.correctAnswer || ''
@@ -402,7 +407,7 @@ const handleEdit = (row) => {
     }
   }
   
-  if (isMultipleChoice.value && form.correctAnswer) {
+  if (form.questionTypeCode === 'MULTIPLE_CHOICE' && form.correctAnswer) {
     selectedCorrectAnswers.value = form.correctAnswer.split(/[,，\s]+/).filter(a => a)
   }
   
