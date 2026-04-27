@@ -16,19 +16,17 @@ public interface WrongQuestionMapper extends BaseMapper<WrongQuestion> {
 
     @Select("SELECT wq.*, q.content, q.options, q.correct_answer, q.analysis, " +
             "s.name as subject_name, qt.name as question_type_name, qt.code as question_type_code " +
-            "FROM wrong_question wq " +
+            "FROM (SELECT * FROM wrong_question ${ew.customSqlSegment}) wq " +
             "LEFT JOIN question q ON wq.question_id = q.id " +
             "LEFT JOIN subject s ON wq.subject_id = s.id " +
-            "LEFT JOIN question_type qt ON wq.question_type_id = qt.id " +
-            "${ew.customSqlSegment}")
+            "LEFT JOIN question_type qt ON wq.question_type_id = qt.id")
     Page<WrongQuestion> selectWrongQuestionWithDetails(Page<WrongQuestion> page, @Param(Constants.WRAPPER) Wrapper<WrongQuestion> queryWrapper);
 
     @Select("SELECT wq.*, q.content, q.options, q.correct_answer, q.analysis, " +
             "s.name as subject_name, qt.name as question_type_name, qt.code as question_type_code " +
-            "FROM wrong_question wq " +
+            "FROM (SELECT * FROM wrong_question ${ew.customSqlSegment}) wq " +
             "LEFT JOIN question q ON wq.question_id = q.id " +
             "LEFT JOIN subject s ON wq.subject_id = s.id " +
-            "LEFT JOIN question_type qt ON wq.question_type_id = qt.id " +
-            "${ew.customSqlSegment}")
+            "LEFT JOIN question_type qt ON wq.question_type_id = qt.id")
     List<WrongQuestion> selectWrongQuestionWithDetails(@Param(Constants.WRAPPER) Wrapper<WrongQuestion> queryWrapper);
 }
