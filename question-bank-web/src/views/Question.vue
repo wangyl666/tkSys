@@ -43,6 +43,7 @@
         <el-table-column prop="content" label="题目内容" min-width="300" :show-overflow-tooltip="true" />
         <el-table-column prop="subjectName" label="科目" width="100" align="center" />
         <el-table-column prop="questionTypeName" label="题型" width="100" align="center" />
+        <el-table-column prop="score" label="分值" width="80" align="center" />
         <el-table-column prop="correctAnswer" label="正确答案" width="120" :show-overflow-tooltip="true" />
         <el-table-column prop="createTime" label="创建时间" width="180" align="center">
           <template #default="scope">
@@ -147,6 +148,17 @@
           </template>
         </el-form-item>
 
+        <el-form-item label="分值" prop="score">
+          <el-input-number
+            v-model="form.score"
+            :min="1"
+            :max="100"
+            placeholder="请输入题目分值"
+            style="width: 150px"
+          />
+          <span class="score-tip">（选择题默认1分，填空题默认2分）</span>
+        </el-form-item>
+
         <el-form-item label="解析" prop="analysis">
           <el-input
             v-model="form.analysis"
@@ -163,9 +175,13 @@
     </el-dialog>
 
     <el-dialog v-model="detailVisible" title="题目详情" width="700px">
-      <el-descriptions :column="1" border>
+      <el-descriptions :column="2" border>
         <el-descriptions-item label="科目">{{ currentQuestion.subjectName }}</el-descriptions-item>
         <el-descriptions-item label="题型">{{ currentQuestion.questionTypeName }}</el-descriptions-item>
+        <el-descriptions-item label="分值">{{ currentQuestion.score || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ formatTime(currentQuestion.createTime) }}</el-descriptions-item>
+      </el-descriptions>
+      <el-descriptions :column="1" border style="margin-top: 10px">
         <el-descriptions-item label="题目内容">{{ currentQuestion.content }}</el-descriptions-item>
         <el-descriptions-item label="选项" v-if="currentQuestion.options">
           <div v-for="(opt, idx) in parseOptions(currentQuestion.options)" :key="idx">
@@ -222,10 +238,12 @@ const form = reactive({
   id: null,
   subjectId: null,
   questionTypeId: null,
+  questionTypeCode: null,
   content: '',
   options: '',
   correctAnswer: '',
-  analysis: ''
+  analysis: '',
+  score: null
 })
 
 const rules = {
@@ -241,23 +259,20 @@ const rules = {
 }
 
 const isChoiceType = computed(() => {
-  const type = typeList.value.find(t => t.id === form.questionTypeId)
-  return type && ['SINGLE_CHOICE', 'MULTIPLE_CHOICE'].includes(type.code)
+  const code = form.questionTypeCode
+  return code && ['SINGLE_CHOICE', 'MULTIPLE_CHOICE'].includes(code)
 })
 
 const isSingleChoice = computed(() => {
-  const type = typeList.value.find(t => t.id === form.questionTypeId)
-  return type && type.code === 'SINGLE_CHOICE'
+  return form.questionTypeCode === 'SINGLE_CHOICE'
 })
 
 const isMultipleChoice = computed(() => {
-  const type = typeList.value.find(t => t.id === form.questionTypeId)
-  return type && type.code === 'MULTIPLE_CHOICE'
+  return form.questionTypeCode === 'MULTIPLE_CHOICE'
 })
 
 const isTrueFalse = computed(() => {
-  const type = typeList.value.find(t => t.id === form.questionTypeId)
-  return type && type.code === 'TRUE_FALSE'
+  return form.questionTypeCode === 'TRUE_FALSE'
 })
 
 const formatTime = (time) => {
@@ -305,7 +320,8 @@ const loadSubjects = async () => {
 const loadTypes = async () => {
   try {
     const res = await getQuestionTypeList()
-    typeList.value = res.data?.records || []
+    const data = res.data || []
+    typeList.value = Array.isArray(data) ? data.filter(item => item !== null && item !== undefined) : []
   } catch (error) {
     console.error('加载题型失败:', error)
   }
@@ -324,7 +340,22 @@ const handleReset = () => {
   loadData()
 }
 
+const getDefaultScoreByType = (typeCode) => {
+  if (typeCode === 'FILL_BLANK') {
+    return 2
+  }
+  return 1
+}
+
 const handleTypeChange = () => {
+  const selectedType = typeList.value.find(t => t.id === form.questionTypeId)
+  if (selectedType) {
+    form.questionTypeCode = selectedType.code
+    if (form.id === null) {
+      form.score = getDefaultScoreByType(selectedType.code)
+    }
+  }
+  
   if (isSingleChoice.value) {
     if (optionsList.value.length < 2) {
       optionsList.value = ['', '', '', '']
@@ -369,10 +400,12 @@ const resetForm = () => {
   form.id = null
   form.subjectId = null
   form.questionTypeId = null
+  form.questionTypeCode = null
   form.content = ''
   form.options = ''
   form.correctAnswer = ''
   form.analysis = ''
+  form.score = null
   optionsList.value = ['', '', '', '']
   selectedCorrectAnswers.value = []
 }
@@ -388,10 +421,12 @@ const handleEdit = (row) => {
   form.id = row.id
   form.subjectId = row.subjectId
   form.questionTypeId = row.questionTypeId
+  form.questionTypeCode = row.questionTypeCode
   form.content = row.content
   form.options = row.options || ''
   form.correctAnswer = row.correctAnswer || ''
   form.analysis = row.analysis || ''
+  form.score = row.score || null
   
   if (row.options) {
     try {
@@ -402,7 +437,7 @@ const handleEdit = (row) => {
     }
   }
   
-  if (isMultipleChoice.value && form.correctAnswer) {
+  if (form.questionTypeCode === 'MULTIPLE_CHOICE' && form.correctAnswer) {
     selectedCorrectAnswers.value = form.correctAnswer.split(/[,，\s]+/).filter(a => a)
   }
   
