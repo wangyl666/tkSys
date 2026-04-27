@@ -36,23 +36,7 @@ public class QuestionServiceImpl implements QuestionService {
         }
         wrapper.orderByDesc(Question::getCreateTime);
         
-        List<Question> records = questionMapper.selectQuestionWithDetails(wrapper);
-        page.setRecords(records);
-        
-        LambdaQueryWrapper<Question> countWrapper = new LambdaQueryWrapper<>();
-        if (subjectId != null) {
-            countWrapper.eq(Question::getSubjectId, subjectId);
-        }
-        if (questionTypeId != null) {
-            countWrapper.eq(Question::getQuestionTypeId, questionTypeId);
-        }
-        if (StringUtils.hasText(keyword)) {
-            countWrapper.like(Question::getContent, keyword);
-        }
-        Long total = questionMapper.selectCount(countWrapper);
-        page.setTotal(total != null ? total : 0L);
-        
-        return page;
+        return questionMapper.selectQuestionWithDetails(page, wrapper);
     }
 
     @Override
