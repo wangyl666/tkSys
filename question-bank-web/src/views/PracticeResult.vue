@@ -124,8 +124,11 @@ const practiceRecord = ref(null)
 const practiceDetails = ref([])
 
 const accuracy = computed(() => {
-  if (!practiceRecord.value || !practiceRecord.value.questionCount) return 0
-  return Math.round((practiceRecord.value.correctCount / practiceRecord.value.questionCount) * 100)
+  if (!practiceRecord.value) return 0
+  const questionCount = Number(practiceRecord.value.questionCount) || 0
+  const correctCount = Number(practiceRecord.value.correctCount) || 0
+  if (questionCount === 0) return 0
+  return Math.round((correctCount / questionCount) * 100)
 })
 
 const accuracyColor = computed(() => {

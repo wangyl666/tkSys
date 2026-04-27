@@ -294,17 +294,7 @@ public class PracticeServiceImpl implements PracticeService {
         }
         wrapper.orderByDesc(PracticeRecord::getCreateTime);
         
-        List<PracticeRecord> records = practiceRecordMapper.selectPracticeRecordWithDetails(wrapper);
-        page.setRecords(records);
-        
-        LambdaQueryWrapper<PracticeRecord> countWrapper = new LambdaQueryWrapper<>();
-        if (userId != null) {
-            countWrapper.eq(PracticeRecord::getUserId, userId);
-        }
-        Long total = practiceRecordMapper.selectCount(countWrapper);
-        page.setTotal(total != null ? total : 0L);
-        
-        return page;
+        return practiceRecordMapper.selectPracticeRecordWithDetails(page, wrapper);
     }
 
     @Override

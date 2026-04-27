@@ -118,9 +118,9 @@
               <el-table-column label="正确率" width="120">
                 <template #default="scope">
                   <el-progress 
-                    :percentage="Math.round((scope.row.correctCount / scope.row.questionCount) * 100)"
+                    :percentage="calculateAccuracy(scope.row)"
                     :stroke-width="10"
-                    :color="scope.row.correctCount === scope.row.questionCount ? '#67C23A' : '#409EFF'"
+                    :color="getAccuracyColor(scope.row)"
                   />
                 </template>
               </el-table-column>
@@ -277,6 +277,22 @@ const handleViewResult = (row) => {
       practiceRecordId: row.id
     }
   })
+}
+
+const calculateAccuracy = (row) => {
+  if (!row) return 0
+  const questionCount = Number(row.questionCount) || 0
+  const correctCount = Number(row.correctCount) || 0
+  if (questionCount === 0) return 0
+  return Math.round((correctCount / questionCount) * 100)
+}
+
+const getAccuracyColor = (row) => {
+  if (!row) return '#409EFF'
+  const questionCount = Number(row.questionCount) || 0
+  const correctCount = Number(row.correctCount) || 0
+  if (questionCount === 0) return '#409EFF'
+  return correctCount === questionCount ? '#67C23A' : '#409EFF'
 }
 
 watch(activeTab, (newVal) => {
