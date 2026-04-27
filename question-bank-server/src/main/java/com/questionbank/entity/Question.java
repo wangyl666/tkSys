@@ -22,6 +22,8 @@ public class Question {
     
     private String analysis;
     
+    private Integer score;
+    
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
     

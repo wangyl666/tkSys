@@ -18,7 +18,7 @@ public interface UserMapper extends BaseMapper<User> {
             "LEFT JOIN user_role ur ON u.id = ur.user_id " +
             "LEFT JOIN role r ON ur.role_id = r.id " +
             "${ew.customSqlSegment} " +
-            "GROUP BY u.id")
+            "GROUP BY u.id ORDER BY u.create_time DESC")
     List<User> selectUserWithRoles(@Param(Constants.WRAPPER) Wrapper<User> queryWrapper);
 
     @Select("SELECT u.*, GROUP_CONCAT(r.code) as role_codes, GROUP_CONCAT(r.name) as role_names " +

@@ -42,6 +42,7 @@ CREATE TABLE `question` (
   `options` TEXT DEFAULT NULL COMMENT '选项（JSON格式）',
   `correct_answer` TEXT DEFAULT NULL COMMENT '正确答案',
   `analysis` TEXT DEFAULT NULL COMMENT '解析',
+  `score` INT DEFAULT 1 COMMENT '分值（选择题默认1分，填空题默认2分）',
   `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   `is_deleted` TINYINT(1) DEFAULT 0 COMMENT '逻辑删除标志（0:未删除，1:已删除）',

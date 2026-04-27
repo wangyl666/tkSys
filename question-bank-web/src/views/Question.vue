@@ -43,6 +43,7 @@
         <el-table-column prop="content" label="题目内容" min-width="300" :show-overflow-tooltip="true" />
         <el-table-column prop="subjectName" label="科目" width="100" align="center" />
         <el-table-column prop="questionTypeName" label="题型" width="100" align="center" />
+        <el-table-column prop="score" label="分值" width="80" align="center" />
         <el-table-column prop="correctAnswer" label="正确答案" width="120" :show-overflow-tooltip="true" />
         <el-table-column prop="createTime" label="创建时间" width="180" align="center">
           <template #default="scope">
@@ -147,6 +148,17 @@
           </template>
         </el-form-item>
 
+        <el-form-item label="分值" prop="score">
+          <el-input-number
+            v-model="form.score"
+            :min="1"
+            :max="100"
+            placeholder="请输入题目分值"
+            style="width: 150px"
+          />
+          <span class="score-tip">（选择题默认1分，填空题默认2分）</span>
+        </el-form-item>
+
         <el-form-item label="解析" prop="analysis">
           <el-input
             v-model="form.analysis"
@@ -163,9 +175,13 @@
     </el-dialog>
 
     <el-dialog v-model="detailVisible" title="题目详情" width="700px">
-      <el-descriptions :column="1" border>
+      <el-descriptions :column="2" border>
         <el-descriptions-item label="科目">{{ currentQuestion.subjectName }}</el-descriptions-item>
         <el-descriptions-item label="题型">{{ currentQuestion.questionTypeName }}</el-descriptions-item>
+        <el-descriptions-item label="分值">{{ currentQuestion.score || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ formatTime(currentQuestion.createTime) }}</el-descriptions-item>
+      </el-descriptions>
+      <el-descriptions :column="1" border style="margin-top: 10px">
         <el-descriptions-item label="题目内容">{{ currentQuestion.content }}</el-descriptions-item>
         <el-descriptions-item label="选项" v-if="currentQuestion.options">
           <div v-for="(opt, idx) in parseOptions(currentQuestion.options)" :key="idx">
@@ -226,7 +242,8 @@ const form = reactive({
   content: '',
   options: '',
   correctAnswer: '',
-  analysis: ''
+  analysis: '',
+  score: null
 })
 
 const rules = {
@@ -303,7 +320,8 @@ const loadSubjects = async () => {
 const loadTypes = async () => {
   try {
     const res = await getQuestionTypeList()
-    typeList.value = res.data?.records || []
+    const data = res.data || []
+    typeList.value = Array.isArray(data) ? data.filter(item => item !== null && item !== undefined) : []
   } catch (error) {
     console.error('加载题型失败:', error)
   }
@@ -322,10 +340,20 @@ const handleReset = () => {
   loadData()
 }
 
+const getDefaultScoreByType = (typeCode) => {
+  if (typeCode === 'FILL_BLANK') {
+    return 2
+  }
+  return 1
+}
+
 const handleTypeChange = () => {
   const selectedType = typeList.value.find(t => t.id === form.questionTypeId)
   if (selectedType) {
     form.questionTypeCode = selectedType.code
+    if (form.id === null) {
+      form.score = getDefaultScoreByType(selectedType.code)
+    }
   }
   
   if (isSingleChoice.value) {
@@ -377,6 +405,7 @@ const resetForm = () => {
   form.options = ''
   form.correctAnswer = ''
   form.analysis = ''
+  form.score = null
   optionsList.value = ['', '', '', '']
   selectedCorrectAnswers.value = []
 }
@@ -397,6 +426,7 @@ const handleEdit = (row) => {
   form.options = row.options || ''
   form.correctAnswer = row.correctAnswer || ''
   form.analysis = row.analysis || ''
+  form.score = row.score || null
   
   if (row.options) {
     try {

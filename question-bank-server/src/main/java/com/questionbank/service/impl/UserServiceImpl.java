@@ -107,7 +107,6 @@ public class UserServiceImpl implements UserService {
                    .or().like(User::getNickname, keyword)
                    .or().like(User::getEmail, keyword);
         }
-        wrapper.orderByDesc(User::getCreateTime);
         
         List<User> records = userMapper.selectUserWithRoles(wrapper);
         page.setRecords(records);
