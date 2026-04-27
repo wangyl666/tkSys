@@ -150,17 +150,25 @@ public class PracticeServiceImpl implements PracticeService {
         int totalScore = 0;
         
         Map<Long, String> answerMap = new HashMap<>();
+        List<Long> questionIdsFromAnswers = new ArrayList<>();
         if (dto.getAnswers() != null) {
             for (AnswerDTO answer : dto.getAnswers()) {
                 answerMap.put(answer.getQuestionId(), answer.getUserAnswer());
+                questionIdsFromAnswers.add(answer.getQuestionId());
             }
         }
         
         List<Question> questions;
         if ("EXAM_PAPER".equals(record.getPracticeType())) {
             questions = getQuestionsFromExamPaper(record.getExamPaperId());
+        } else if (!questionIdsFromAnswers.isEmpty()) {
+            questions = questionMapper.selectQuestionsWithDetailsByIds(questionIdsFromAnswers);
         } else {
-            questions = getAllQuestionsFromDetails(dto.getPracticeRecordId());
+            questions = new ArrayList<>();
+        }
+        
+        if (questions == null) {
+            questions = new ArrayList<>();
         }
         
         for (Question question : questions) {
