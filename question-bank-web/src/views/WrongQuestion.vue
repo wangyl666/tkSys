@@ -30,8 +30,8 @@
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="searchForm.isMastered" placeholder="全部状态" clearable>
-            <el-option label="未掌握" :value="false" />
-            <el-option label="已掌握" :value="true" />
+            <el-option label="未掌握" :value="0" />
+            <el-option label="已掌握" :value="1" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -196,8 +196,8 @@ const fetchWrongQuestions = async () => {
     if (searchForm.questionTypeId) {
       params.questionTypeId = searchForm.questionTypeId
     }
-    if (searchForm.isMastered !== null && searchForm.isMastered !== undefined) {
-      params.isMastered = searchForm.isMastered
+    if (searchForm.isMastered === 0 || searchForm.isMastered === 1) {
+      params.isMastered = searchForm.isMastered === 1
     }
     
     const res = await getWrongQuestions(params)
