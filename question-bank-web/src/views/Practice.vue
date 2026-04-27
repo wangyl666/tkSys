@@ -94,6 +94,44 @@
           </div>
         </el-tab-pane>
         
+        <el-tab-pane label="错题练习" name="wrong">
+          <div class="practice-section">
+            <h3>错题练习条件</h3>
+            <el-form :model="wrongForm" label-width="100px" style="max-width: 500px">
+              <el-form-item label="科目">
+                <el-select v-model="wrongForm.subjectId" placeholder="请选择科目（可选）" clearable style="width: 100%">
+                  <el-option
+                    v-for="item in subjectList"
+                    :key="item.id"
+                    :label="item.name"
+                    :value="item.id"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="题型">
+                <el-select v-model="wrongForm.questionTypeId" placeholder="请选择题型（可选）" clearable style="width: 100%">
+                  <el-option
+                    v-for="item in questionTypeList"
+                    :key="item.id"
+                    :label="item.name"
+                    :value="item.id"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="题目数量">
+                <el-input-number v-model="wrongForm.questionCount" :min="1" :max="100" />
+                <span style="margin-left: 10px; color: #909399">道</span>
+              </el-form-item>
+              <el-form-item>
+                <el-button type="primary" @click="handleStartWrong">
+                  <el-icon><EditPen /></el-icon>
+                  开始错题练习
+                </el-button>
+              </el-form-item>
+            </el-form>
+          </div>
+        </el-tab-pane>
+        
         <el-tab-pane label="练习记录" name="record">
           <div class="practice-section">
             <h3>我的练习记录</h3>
@@ -183,6 +221,12 @@ const customForm = reactive({
   questionCount: 10
 })
 
+const wrongForm = reactive({
+  subjectId: null,
+  questionTypeId: null,
+  questionCount: 10
+})
+
 const recordLoading = ref(false)
 const practiceRecordList = ref([])
 const recordPagination = reactive({
@@ -266,6 +310,18 @@ const handleStartCustom = () => {
       subjectId: customForm.subjectId || '',
       questionTypeId: customForm.questionTypeId || '',
       questionCount: customForm.questionCount
+    }
+  })
+}
+
+const handleStartWrong = () => {
+  router.push({
+    path: '/practice/exam',
+    query: {
+      practiceType: 'WRONG_QUESTIONS',
+      subjectId: wrongForm.subjectId || '',
+      questionTypeId: wrongForm.questionTypeId || '',
+      questionCount: wrongForm.questionCount
     }
   })
 }

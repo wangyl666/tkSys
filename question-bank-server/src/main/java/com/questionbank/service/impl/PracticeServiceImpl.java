@@ -10,6 +10,7 @@ import com.questionbank.dto.AnswerDTO;
 import com.questionbank.entity.*;
 import com.questionbank.mapper.*;
 import com.questionbank.service.PracticeService;
+import com.questionbank.service.WrongQuestionService;
 import com.questionbank.util.WordParserUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -44,6 +45,9 @@ public class PracticeServiceImpl implements PracticeService {
     @Autowired
     private QuestionTypeMapper questionTypeMapper;
     
+    @Autowired
+    private WrongQuestionService wrongQuestionService;
+    
     private Map<Long, String> questionTypeCache;
 
     @Override
@@ -59,6 +63,10 @@ public class PracticeServiceImpl implements PracticeService {
         if ("EXAM_PAPER".equals(dto.getPracticeType())) {
             record.setExamPaperId(dto.getExamPaperId());
             questions = getQuestionsFromExamPaper(dto.getExamPaperId());
+        } else if ("WRONG_QUESTIONS".equals(dto.getPracticeType())) {
+            record.setSubjectId(dto.getSubjectId());
+            record.setQuestionTypeId(dto.getQuestionTypeId());
+            questions = wrongQuestionService.getWrongQuestionsForPractice(userId, dto.getSubjectId(), dto.getQuestionTypeId(), dto.getQuestionCount());
         } else {
             record.setSubjectId(dto.getSubjectId());
             record.setQuestionTypeId(dto.getQuestionTypeId());
@@ -171,6 +179,8 @@ public class PracticeServiceImpl implements PracticeService {
             questions = new ArrayList<>();
         }
         
+        Long userId = record.getUserId();
+        
         for (Question question : questions) {
             String userAnswer = answerMap.get(question.getId());
             
@@ -186,8 +196,10 @@ public class PracticeServiceImpl implements PracticeService {
                 correctCount++;
                 detail.setScore(1);
                 totalScore++;
+                wrongQuestionService.markAsMastered(userId, question.getId());
             } else {
                 detail.setScore(0);
+                wrongQuestionService.recordWrongQuestion(userId, question.getId(), userAnswer);
             }
             
             practiceDetailMapper.insert(detail);

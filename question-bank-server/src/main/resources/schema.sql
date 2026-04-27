@@ -184,6 +184,27 @@ CREATE TABLE `practice_detail` (
   KEY `idx_question_id` (`question_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='练习详情表';
 
+-- 错题本表
+DROP TABLE IF EXISTS `wrong_question`;
+CREATE TABLE `wrong_question` (
+  `id` BIGINT(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `user_id` BIGINT(20) NOT NULL COMMENT '用户ID',
+  `question_id` BIGINT(20) NOT NULL COMMENT '题目ID',
+  `subject_id` BIGINT(20) DEFAULT NULL COMMENT '科目ID',
+  `question_type_id` BIGINT(20) DEFAULT NULL COMMENT '题型ID',
+  `wrong_count` INT DEFAULT 1 COMMENT '错误次数',
+  `last_wrong_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '最后一次错误时间',
+  `is_mastered` TINYINT(1) DEFAULT 0 COMMENT '是否已掌握（0:未掌握，1:已掌握）',
+  `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_question` (`user_id`, `question_id`),
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_question_id` (`question_id`),
+  KEY `idx_subject_id` (`subject_id`),
+  KEY `idx_is_mastered` (`is_mastered`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='错题本表';
+
 -- 初始化角色数据
 INSERT INTO `role` (`name`, `code`, `description`) VALUES
 ('管理员', 'ADMIN', '拥有系统全部权限'),
