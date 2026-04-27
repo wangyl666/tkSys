@@ -120,14 +120,14 @@
         <el-form-item label="正确答案" prop="correctAnswer">
           <template v-if="isSingleChoice">
             <el-radio-group v-model="form.correctAnswer">
-              <el-radio v-for="(option, index) in optionsList" :key="index" :label="String.fromCharCode(65 + index)" v-if="option">
+              <el-radio v-for="(option, index) in optionsList" :key="index" :label="String.fromCharCode(65 + index)">
                 {{ String.fromCharCode(65 + index) }}
               </el-radio>
             </el-radio-group>
           </template>
           <template v-else-if="isMultipleChoice">
             <el-checkbox-group v-model="selectedCorrectAnswers" @change="updateMultipleAnswer">
-              <el-checkbox v-for="(option, index) in optionsList" :key="index" :label="String.fromCharCode(65 + index)" v-if="option">
+              <el-checkbox v-for="(option, index) in optionsList" :key="index" :label="String.fromCharCode(65 + index)">
                 {{ String.fromCharCode(65 + index) }}
               </el-checkbox>
             </el-checkbox-group>
@@ -428,12 +428,18 @@ const handleEdit = (row) => {
   form.analysis = row.analysis || ''
   form.score = row.score || null
   
-  if (row.options) {
+  if (row.questionTypeCode === 'TRUE_FALSE') {
+    optionsList.value = ['对', '错']
+  } else if (row.options) {
     try {
       const opts = JSON.parse(row.options)
       optionsList.value = opts.map(o => o.replace(/^[A-Z][.．]\s*/, ''))
     } catch {
       optionsList.value = row.options.split('\n').map(o => o.replace(/^[A-Z][.．]\s*/, ''))
+    }
+  } else if (row.questionTypeCode === 'SINGLE_CHOICE' || row.questionTypeCode === 'MULTIPLE_CHOICE') {
+    if (optionsList.value.length < 2) {
+      optionsList.value = ['', '', '', '']
     }
   }
   

@@ -9,7 +9,7 @@
       
       <el-form :inline="true" :model="searchForm" class="search-form">
         <el-form-item label="科目">
-          <el-select v-model="searchForm.subjectId" placeholder="全部科目" clearable>
+          <el-select v-model="searchForm.subjectId" placeholder="全部科目" clearable style="width: 150px">
             <el-option
               v-for="item in subjectList"
               :key="item.id"
@@ -19,7 +19,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="题型">
-          <el-select v-model="searchForm.questionTypeId" placeholder="全部题型" clearable>
+          <el-select v-model="searchForm.questionTypeId" placeholder="全部题型" clearable style="width: 150px">
             <el-option
               v-for="item in questionTypeList"
               :key="item.id"
@@ -29,7 +29,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="searchForm.isMastered" placeholder="全部状态" clearable>
+          <el-select v-model="searchForm.isMastered" placeholder="全部状态" clearable style="width: 150px">
             <el-option label="未掌握" :value="'0'" />
             <el-option label="已掌握" :value="'1'" />
           </el-select>
