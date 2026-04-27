@@ -31,11 +31,20 @@ public class WrongQuestion {
     private LocalDateTime updateTime;
     
     @TableField(exist = false)
-    private Question question;
-    
-    @TableField(exist = false)
     private String subjectName;
     
     @TableField(exist = false)
     private String questionTypeName;
+    
+    @TableField(exist = false)
+    private String content;
+    
+    @TableField(exist = false)
+    private String options;
+    
+    @TableField(exist = false)
+    private String correctAnswer;
+    
+    @TableField(exist = false)
+    private String analysis;
 }

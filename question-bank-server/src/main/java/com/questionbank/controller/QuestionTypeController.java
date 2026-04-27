@@ -17,8 +17,9 @@ public class QuestionTypeController {
     private QuestionTypeService questionTypeService;
 
     @GetMapping("/list")
-    public Result<Page<QuestionType>> list() {
-        return Result.success(questionTypeService.page(1, 100, null));
+    public Result<List<QuestionType>> list() {
+        List<QuestionType> list = questionTypeService.listAll();
+        return Result.success(list);
     }
 
     @GetMapping("/page")

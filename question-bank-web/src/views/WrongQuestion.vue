@@ -43,61 +43,73 @@
         </el-form-item>
       </el-form>
       
-      <el-table :data="wrongQuestionList" stripe v-loading="loading" style="margin-top: 20px">
-        <el-table-column label="序号" width="80" align="center">
-          <template #default="scope">
-            {{ (pagination.pageNum - 1) * pagination.pageSize + scope.$index + 1 }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="subjectName" label="科目" width="100" />
-        <el-table-column prop="questionTypeName" label="题型" width="100" />
-        <el-table-column label="题目内容" min-width="300">
-          <template #default="scope">
-            <div class="question-content">
-              {{ scope.row.question?.content || scope.row.questionId }}
+      <div class="wrong-question-list" v-loading="loading">
+        <div
+          v-for="(item, index) in wrongQuestionList"
+          :key="item.id"
+          class="wrong-question-item"
+        >
+          <div class="question-header">
+            <div class="question-info">
+              <el-tag :type="item.isMastered === 1 ? 'success' : 'danger'" size="small">
+                {{ item.isMastered === 1 ? '已掌握' : '未掌握' }}
+              </el-tag>
+              <span class="question-subject">{{ item.subjectName || '-' }}</span>
+              <span class="question-type">{{ item.questionTypeName || '-' }}</span>
+              <span class="wrong-count">错误 {{ item.wrongCount }} 次</span>
             </div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="wrongCount" label="错误次数" width="100" align="center">
-          <template #default="scope">
-            <el-tag :type="scope.row.wrongCount > 2 ? 'danger' : 'warning'">
-              {{ scope.row.wrongCount }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="lastWrongTime" label="最后错误时间" width="180">
-          <template #default="scope">
-            {{ scope.row.lastWrongTime ? formatTime(scope.row.lastWrongTime) : '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="isMastered" label="掌握状态" width="100" align="center">
-          <template #default="scope">
-            <el-tag :type="scope.row.isMastered === 1 ? 'success' : 'danger'">
-              {{ scope.row.isMastered === 1 ? '已掌握' : '未掌握' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" align="center">
-          <template #default="scope">
-            <el-button 
-              v-if="scope.row.isMastered !== 1" 
-              type="primary" 
-              link 
-              @click="handleMarkMastered(scope.row)"
+            <div class="question-actions">
+              <el-button 
+                v-if="item.isMastered !== 1" 
+                type="primary" 
+                link 
+                @click="handleMarkMastered(item)"
+              >
+                标记掌握
+              </el-button>
+              <el-button 
+                v-else 
+                type="warning" 
+                link 
+                @click="handleUnmarkMastered(item)"
+              >
+                取消掌握
+              </el-button>
+            </div>
+          </div>
+          
+          <div class="question-content">
+            <span class="question-index">{{ (pagination.pageNum - 1) * pagination.pageSize + index + 1 }}.</span>
+            <span>{{ item.content || '-' }}</span>
+          </div>
+          
+          <div class="question-options" v-if="item.options">
+            <div
+              v-for="(option, optIndex) in parsedOptions(item.options)"
+              :key="optIndex"
+              class="option-item"
             >
-              标记掌握
-            </el-button>
-            <el-button 
-              v-else 
-              type="warning" 
-              link 
-              @click="handleUnmarkMastered(scope.row)"
-            >
-              取消掌握
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+              {{ option }}
+            </div>
+          </div>
+          
+          <div class="question-answers">
+            <div class="answer-item">
+              <span class="answer-label">正确答案：</span>
+              <span class="answer-value correct-answer">
+                {{ item.correctAnswer || '-' }}
+              </span>
+            </div>
+          </div>
+          
+          <div class="question-analysis">
+            <el-divider content-position="left">解析</el-divider>
+            <div class="analysis-content">
+              {{ item.analysis || '暂无解析' }}
+            </div>
+          </div>
+        </div>
+      </div>
       
       <el-pagination
         v-model:current-page="pagination.pageNum"
@@ -139,6 +151,16 @@ const pagination = reactive({
   pageSize: 10,
   total: 0
 })
+
+const parsedOptions = (options) => {
+  if (!options) return []
+  try {
+    const opts = JSON.parse(options)
+    return opts
+  } catch {
+    return options.split('\n').filter(o => o.trim())
+  }
+}
 
 const fetchSubjectList = async () => {
   try {
@@ -215,37 +237,7 @@ const handleMarkMastered = (row) => {
 }
 
 const handleUnmarkMastered = (row) => {
-  ElMessageBox.confirm('确定要取消此题为已掌握状态吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    try {
-      const wrongQuestion = {
-        ...row,
-        isMastered: 0
-      }
-      console.log('取消掌握:', wrongQuestion)
-      ElMessage.success('取消成功')
-      fetchWrongQuestions()
-    } catch (error) {
-      console.error('取消失败:', error)
-      ElMessage.error('取消失败')
-    }
-  }).catch(() => {})
-}
-
-const formatTime = (time) => {
-  if (!time) return '-'
-  const date = new Date(time)
-  return date.toLocaleString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit'
-  })
+  ElMessage.warning('取消掌握功能需要后端支持，暂未实现')
 }
 
 onMounted(() => {
@@ -270,13 +262,100 @@ onMounted(() => {
   margin-bottom: 20px;
 }
 
-.question-content {
+.wrong-question-list {
+  margin-top: 20px;
+}
+
+.wrong-question-item {
+  padding: 20px;
+  margin-bottom: 20px;
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
+  background-color: #fff;
+}
+
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.question-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.question-subject,
+.question-type {
+  color: #909399;
   font-size: 14px;
+}
+
+.wrong-count {
+  color: #f56c6c;
+  font-size: 14px;
+}
+
+.question-content {
+  font-size: 15px;
+  line-height: 1.8;
+  margin-bottom: 15px;
   color: #303133;
+}
+
+.question-index {
+  font-weight: 600;
+  margin-right: 5px;
+}
+
+.question-options {
+  margin-bottom: 15px;
+}
+
+.option-item {
+  padding: 8px 15px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #606266;
   line-height: 1.6;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+}
+
+.question-answers {
+  padding: 15px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.answer-item {
+  display: flex;
+  align-items: center;
+}
+
+.answer-label {
+  font-weight: 600;
+  margin-right: 10px;
+  color: #606266;
+}
+
+.answer-value {
+  font-size: 15px;
+}
+
+.answer-value.correct-answer {
+  color: #67c23a;
+}
+
+.question-analysis {
+  margin-top: 10px;
+}
+
+.analysis-content {
+  padding: 10px;
+  color: #606266;
+  line-height: 1.8;
 }
 </style>
