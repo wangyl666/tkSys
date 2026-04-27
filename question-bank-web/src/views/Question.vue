@@ -356,14 +356,16 @@ const handleTypeChange = () => {
     }
   }
   
+  const isTrueFalseFormat = optionsList.value.includes('对') && optionsList.value.includes('错')
+  
   if (isSingleChoice.value) {
-    if (optionsList.value.length < 2) {
+    if (isTrueFalseFormat) {
       optionsList.value = ['', '', '', '']
     }
   }
   if (isMultipleChoice.value) {
     selectedCorrectAnswers.value = []
-    if (optionsList.value.length < 2) {
+    if (isTrueFalseFormat) {
       optionsList.value = ['', '', '', '']
     }
   }
