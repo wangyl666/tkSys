@@ -30,8 +30,8 @@
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="searchForm.isMastered" placeholder="全部状态" clearable>
-            <el-option label="未掌握" :value="0" />
-            <el-option label="已掌握" :value="1" />
+            <el-option label="未掌握" :value="'0'" />
+            <el-option label="已掌握" :value="'1'" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -165,7 +165,8 @@ const parsedOptions = (options) => {
 const fetchSubjectList = async () => {
   try {
     const res = await getSubjectList()
-    subjectList.value = res.data || []
+    const data = res.data || []
+    subjectList.value = Array.isArray(data) ? data.filter(item => item !== null && item !== undefined) : []
   } catch (error) {
     console.error('获取科目列表失败:', error)
   }
@@ -196,8 +197,8 @@ const fetchWrongQuestions = async () => {
     if (searchForm.questionTypeId) {
       params.questionTypeId = searchForm.questionTypeId
     }
-    if (searchForm.isMastered === 0 || searchForm.isMastered === 1) {
-      params.isMastered = searchForm.isMastered === 1
+    if (searchForm.isMastered === '0' || searchForm.isMastered === '1') {
+      params.isMastered = searchForm.isMastered === '1'
     }
     
     const res = await getWrongQuestions(params)
