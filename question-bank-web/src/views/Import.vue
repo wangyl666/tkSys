@@ -12,7 +12,7 @@
         :auto-upload="false"
         :on-change="handleFileChange"
         :limit="1"
-        accept=".docx"
+        accept=".docx,.pdf"
         :on-exceed="handleExceed"
       >
         <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
@@ -21,7 +21,7 @@
         </div>
         <template #tip>
           <div class="el-upload__tip">
-            仅支持 .docx 格式的Word文件，文件大小不超过10MB
+            支持 .docx 格式的Word文件和 .pdf 格式的PDF文件，文件大小不超过20MB
           </div>
         </template>
       </el-upload>
@@ -37,12 +37,12 @@
 
     <el-card class="format-card">
       <template #header>
-        <span class="card-title">Word格式说明</span>
+        <span class="card-title">文件格式说明</span>
       </template>
       
       <el-alert type="info" :closable="false" style="margin-bottom: 20px;">
         <template #title>
-          请按照以下格式编写Word文档
+          Word文档和PDF文件都需要按照以下格式编写
         </template>
       </el-alert>
       
@@ -223,12 +223,15 @@ const typeStats = computed(() => {
 
 const handleFileChange = (file) => {
   const name = file.name.toLowerCase()
-  if (!name.endsWith('.docx')) {
-    ElMessage.error('仅支持 .docx 格式的文件')
+  const isDocx = name.endsWith('.docx')
+  const isPdf = name.endsWith('.pdf')
+  
+  if (!isDocx && !isPdf) {
+    ElMessage.error('仅支持 .docx 格式的Word文件和 .pdf 格式的PDF文件')
     return
   }
-  if (file.size > 10 * 1024 * 1024) {
-    ElMessage.error('文件大小不能超过10MB')
+  if (file.size > 20 * 1024 * 1024) {
+    ElMessage.error('文件大小不能超过20MB')
     return
   }
   currentFile.value = file.raw
