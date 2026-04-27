@@ -152,7 +152,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Search, EditPen } from '@element-plus/icons-vue'
 import { getSubjectList } from '@/api/subject'
@@ -279,10 +279,19 @@ const handleViewResult = (row) => {
   })
 }
 
+watch(activeTab, (newVal) => {
+  if (newVal === 'record') {
+    fetchPracticeRecordList()
+  }
+})
+
 onMounted(() => {
   fetchSubjectList()
   fetchQuestionTypeList()
   fetchExamPaperList()
+  if (activeTab.value === 'record') {
+    fetchPracticeRecordList()
+  }
 })
 </script>
 

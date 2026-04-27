@@ -96,10 +96,10 @@
               </div>
             </div>
             
-            <div class="question-analysis" v-if="detail.question?.analysis">
+            <div class="question-analysis">
               <el-divider content-position="left">解析</el-divider>
               <div class="analysis-content">
-                {{ detail.question.analysis }}
+                {{ detail.question?.analysis || '暂无解析' }}
               </div>
             </div>
           </div>
