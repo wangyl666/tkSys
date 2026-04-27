@@ -34,6 +34,12 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/wrong-question',
+    name: 'WrongQuestion',
+    component: () => import('@/views/WrongQuestion.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/subject',
     name: 'Subject',
     component: () => import('@/views/Subject.vue'),

@@ -39,6 +39,10 @@
               <el-icon><EditPen /></el-icon>
               <span>做题练习</span>
             </el-menu-item>
+            <el-menu-item index="/wrong-question">
+              <el-icon><Warning /></el-icon>
+              <span>错题本</span>
+            </el-menu-item>
             <template v-if="isAdmin">
               <el-sub-menu index="1">
                 <template #title>
@@ -97,7 +101,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { 
   House, Folder, Document, List, Upload, User, UserFilled, 
-  Setting, Collection, EditPen, Tickets 
+  Setting, Collection, EditPen, Tickets, Warning
 } from '@element-plus/icons-vue'
 import { useAppStore } from '@/store'
 
