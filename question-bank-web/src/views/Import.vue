@@ -5,6 +5,36 @@
         <span class="card-title">导入题目</span>
       </template>
       
+      <el-form :inline="true" class="subject-select-form" style="margin-bottom: 20px;">
+        <el-form-item label="选择科目" required>
+          <el-select
+            v-model="selectedSubjectId"
+            placeholder="请先选择导入的科目"
+            style="width: 300px"
+            clearable
+          >
+            <el-option
+              v-for="item in subjectList"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-alert
+            type="info"
+            :closable="false"
+            show-icon
+            style="max-width: 400px"
+          >
+            <template #title>
+              导入的题目将默认归属到所选科目
+            </template>
+          </el-alert>
+        </el-form-item>
+      </el-form>
+      
       <el-upload
         ref="uploadRef"
         class="upload-demo"
@@ -193,10 +223,11 @@ D. 9
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { UploadFilled } from '@element-plus/icons-vue'
 import { previewImport, confirmImport } from '@/api/question'
+import { getSubjectList } from '@/api/subject'
 
 const uploadRef = ref(null)
 const currentFile = ref(null)
@@ -210,6 +241,9 @@ const importResult = ref({
   failCount: 0,
   failDetails: []
 })
+
+const subjectList = ref([])
+const selectedSubjectId = ref(null)
 
 const subjectStats = computed(() => {
   if (!previewData.value?.subjectCounts) return []
@@ -248,15 +282,30 @@ const clearFile = () => {
   }
 }
 
+const fetchSubjectList = async () => {
+  try {
+    const res = await getSubjectList()
+    const data = res.data || []
+    subjectList.value = Array.isArray(data) ? data.filter(item => item !== null && item !== undefined) : []
+  } catch (error) {
+    console.error('获取科目列表失败:', error)
+  }
+}
+
 const handlePreview = async () => {
   if (!currentFile.value) {
     ElMessage.warning('请先选择文件')
     return
   }
   
+  if (!selectedSubjectId.value) {
+    ElMessage.warning('请先选择科目')
+    return
+  }
+  
   previewLoading.value = true
   try {
-    const res = await previewImport(currentFile.value)
+    const res = await previewImport(currentFile.value, selectedSubjectId.value)
     previewData.value = res.data
     previewVisible.value = true
   } catch (error) {
@@ -274,7 +323,7 @@ const handleConfirm = async () => {
   
   importLoading.value = true
   try {
-    const res = await confirmImport(previewData.value.questions)
+    const res = await confirmImport(previewData.value.questions, selectedSubjectId.value)
     importResult.value = res.data
     previewVisible.value = false
     resultVisible.value = true
@@ -285,6 +334,10 @@ const handleConfirm = async () => {
     importLoading.value = false
   }
 }
+
+onMounted(() => {
+  fetchSubjectList()
+})
 </script>
 
 <style scoped>

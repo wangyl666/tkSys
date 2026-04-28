@@ -40,7 +40,7 @@ public class ImportServiceImpl implements ImportService {
     private QuestionMapper questionMapper;
 
     @Override
-    public ImportPreviewDTO previewImport(MultipartFile file) {
+    public ImportPreviewDTO previewImport(MultipartFile file, Long subjectId) {
         if (file == null || file.isEmpty()) {
             throw new BusinessException("请选择要导入的文件");
         }
@@ -58,6 +58,14 @@ public class ImportServiceImpl implements ImportService {
             throw new BusinessException("仅支持.docx格式的Word文件和.pdf格式的PDF文件");
         }
         
+        Subject defaultSubject = null;
+        if (subjectId != null) {
+            defaultSubject = subjectMapper.selectById(subjectId);
+            if (defaultSubject == null) {
+                throw new BusinessException("选择的科目不存在");
+            }
+        }
+        
         try {
             List<ImportQuestionDTO> questions;
             
@@ -69,6 +77,14 @@ public class ImportServiceImpl implements ImportService {
             
             if (questions.isEmpty()) {
                 throw new BusinessException("未解析到有效的题目，请检查文件格式");
+            }
+            
+            if (defaultSubject != null) {
+                for (ImportQuestionDTO q : questions) {
+                    if (!StringUtils.hasText(q.getSubjectName())) {
+                        q.setSubjectName(defaultSubject.getName());
+                    }
+                }
             }
             
             ImportPreviewDTO preview = new ImportPreviewDTO();
@@ -100,9 +116,17 @@ public class ImportServiceImpl implements ImportService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public ImportResultDTO confirmImport(List<ImportQuestionDTO> questions) {
+    public ImportResultDTO confirmImport(List<ImportQuestionDTO> questions, Long defaultSubjectId) {
         if (questions == null || questions.isEmpty()) {
             throw new BusinessException("没有需要导入的题目");
+        }
+        
+        Subject defaultSubject = null;
+        if (defaultSubjectId != null) {
+            defaultSubject = subjectMapper.selectById(defaultSubjectId);
+            if (defaultSubject == null) {
+                throw new BusinessException("选择的科目不存在");
+            }
         }
         
         ImportResultDTO result = new ImportResultDTO();
@@ -115,7 +139,15 @@ public class ImportServiceImpl implements ImportService {
             try {
                 validateQuestion(dto, i + 1);
                 
-                Long subjectId = getOrCreateSubject(dto.getSubjectName());
+                Long subjectId;
+                if (StringUtils.hasText(dto.getSubjectName())) {
+                    subjectId = getOrCreateSubject(dto.getSubjectName());
+                } else if (defaultSubject != null) {
+                    subjectId = defaultSubject.getId();
+                } else {
+                    subjectId = getOrCreateSubject(null);
+                }
+                
                 Long questionTypeId = getQuestionTypeId(dto.getQuestionTypeName());
                 
                 Question question = new Question();

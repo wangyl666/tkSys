@@ -108,6 +108,9 @@
         </el-form-item>
         <el-form-item label="总分" prop="totalScore">
           <el-input-number v-model="form.totalScore" :min="0" :max="1000" />
+          <span v-if="selectedQuestions.length > 0" style="margin-left: 10px; color: #909399">
+            （当前选择题目总分：<span :style="selectedQuestionsTotalScore !== form.totalScore ? 'color: #f56c6c' : 'color: #67c23a'">{{ selectedQuestionsTotalScore }}</span> 分）
+          </span>
         </el-form-item>
         <el-form-item label="时长(分钟)" prop="duration">
           <el-input-number v-model="form.duration" :min="1" :max="480" />
@@ -132,6 +135,7 @@
           <el-table :data="selectedQuestions" size="small" border>
             <el-table-column prop="id" label="ID" width="60" />
             <el-table-column prop="content" label="题目内容" show-overflow-tooltip />
+            <el-table-column prop="score" label="分值" width="80" align="center" />
             <el-table-column label="操作" width="80">
               <template #default="scope">
                 <el-button type="danger" link size="small" @click="handleRemoveQuestion(scope.$index)">
@@ -277,9 +281,28 @@ const form = reactive({
 
 const selectedQuestions = ref([])
 
+const selectedQuestionsTotalScore = computed(() => {
+  return selectedQuestions.value.reduce((sum, q) => {
+    return sum + (q.score || 0)
+  }, 0)
+})
+
 const rules = {
   title: [
     { required: true, message: '请输入试卷标题', trigger: 'blur' }
+  ],
+  totalScore: [
+    { required: true, message: '请输入试卷总分', trigger: 'blur' },
+    {
+      validator: (rule, value, callback) => {
+        if (selectedQuestions.value.length > 0 && value !== selectedQuestionsTotalScore.value) {
+          callback(new Error(`试卷总分必须与选择题目的总分一致（当前题目总分：${selectedQuestionsTotalScore.value}分）`))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
   ]
 }
 
@@ -447,10 +470,15 @@ const handleRemoveQuestion = (index) => {
 const handleSubmit = async () => {
   if (!formRef.value) return
   
+  if (selectedQuestions.value.length > 0 && form.totalScore !== selectedQuestionsTotalScore.value) {
+    ElMessage.error(`试卷总分必须与选择题目的总分一致（当前题目总分：${selectedQuestionsTotalScore.value}分）`)
+    return
+  }
+  
   await formRef.value.validate(async (valid) => {
     if (valid) {
       form.questionIds = selectedQuestions.value.map(q => q.id)
-      form.questionScores = selectedQuestions.value.map(() => Math.floor(form.totalScore / Math.max(selectedQuestions.value.length, 1)))
+      form.questionScores = selectedQuestions.value.map(q => q.score || 0)
       
       try {
         if (form.id) {

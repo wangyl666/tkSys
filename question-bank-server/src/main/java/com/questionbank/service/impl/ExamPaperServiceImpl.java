@@ -103,6 +103,8 @@ public class ExamPaperServiceImpl implements ExamPaperService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void save(ExamPaperDTO examPaperDTO, Long userId) {
+        validateExamPaperScores(examPaperDTO);
+        
         ExamPaper examPaper = new ExamPaper();
         BeanUtils.copyProperties(examPaperDTO, examPaper);
         
@@ -129,6 +131,8 @@ public class ExamPaperServiceImpl implements ExamPaperService {
             throw new BusinessException(ResultCode.DATA_NOT_EXIST);
         }
         
+        validateExamPaperScores(examPaperDTO);
+        
         ExamPaper examPaper = new ExamPaper();
         BeanUtils.copyProperties(examPaperDTO, examPaper);
         
@@ -147,6 +151,30 @@ public class ExamPaperServiceImpl implements ExamPaperService {
         examPaperQuestionMapper.delete(deleteWrapper);
         
         saveExamPaperQuestions(examPaperDTO.getId(), examPaperDTO);
+    }
+
+    private void validateExamPaperScores(ExamPaperDTO examPaperDTO) {
+        if (examPaperDTO.getQuestionIds() == null || examPaperDTO.getQuestionIds().isEmpty()) {
+            return;
+        }
+        
+        List<Question> questions = questionMapper.selectBatchIds(examPaperDTO.getQuestionIds());
+        if (questions == null || questions.isEmpty()) {
+            return;
+        }
+        
+        int questionsTotalScore = questions.stream()
+                .filter(q -> q != null && q.getScore() != null)
+                .mapToInt(Question::getScore)
+                .sum();
+        
+        if (examPaperDTO.getTotalScore() == null) {
+            throw new BusinessException("试卷总分不能为空");
+        }
+        
+        if (!examPaperDTO.getTotalScore().equals(questionsTotalScore)) {
+            throw new BusinessException("试卷总分必须与选择题目的总分一致（当前题目总分：" + questionsTotalScore + "分）");
+        }
     }
 
     private void saveExamPaperQuestions(Long examPaperId, ExamPaperDTO examPaperDTO) {
