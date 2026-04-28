@@ -155,7 +155,7 @@
     <el-dialog v-model="questionDialogVisible" title="选择题目" width="900px" append-to-body>
       <el-form :inline="true" :model="questionSearchForm" class="search-form">
         <el-form-item label="科目">
-          <el-select v-model="questionSearchForm.subjectId" placeholder="请选择科目" clearable>
+          <el-select v-model="questionSearchForm.subjectId" placeholder="请选择科目" clearable style="width: 220px">
             <el-option
               v-for="item in subjectList"
               :key="item.id"
@@ -165,7 +165,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="题型">
-          <el-select v-model="questionSearchForm.questionTypeId" placeholder="请选择题型" clearable>
+          <el-select v-model="questionSearchForm.questionTypeId" placeholder="请选择题型" clearable style="width: 220px">
             <el-option
               v-for="item in questionTypeList"
               :key="item.id"
@@ -175,7 +175,7 @@
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="fetchQuestionList">
+          <el-button type="primary" @click="() => fetchQuestionList(1)">
             <el-icon><Search /></el-icon>
             搜索
           </el-button>
@@ -364,10 +364,10 @@ const fetchQuestionTypeList = async () => {
 }
 
 const fetchQuestionList = async (pageNum, pageSize) => {
-  if (pageNum !== undefined) {
+  if (pageNum !== undefined && typeof pageNum === 'number') {
     questionPagination.pageNum = pageNum
   }
-  if (pageSize !== undefined) {
+  if (pageSize !== undefined && typeof pageSize === 'number') {
     questionPagination.pageSize = pageSize
   }
   
