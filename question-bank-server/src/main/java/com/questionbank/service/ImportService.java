@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface ImportService {
 
-    ImportPreviewDTO previewImport(MultipartFile file);
+    ImportPreviewDTO previewImport(MultipartFile file, Long subjectId);
 
-    ImportResultDTO confirmImport(List<ImportQuestionDTO> questions);
+    ImportResultDTO confirmImport(List<ImportQuestionDTO> questions, Long subjectId);
 }
