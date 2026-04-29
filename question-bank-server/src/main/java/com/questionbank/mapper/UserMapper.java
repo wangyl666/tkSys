@@ -13,14 +13,14 @@ import java.util.List;
 @Mapper
 public interface UserMapper extends BaseMapper<User> {
 
-    @Select("SELECT u.*, GROUP_CONCAT(r.code) as role_codes, GROUP_CONCAT(r.name) as role_names " +
+    @Select("SELECT u.*, GROUP_CONCAT(r.id) as role_ids, GROUP_CONCAT(r.code) as role_codes, GROUP_CONCAT(r.name) as role_names " +
             "FROM (SELECT * FROM user ${ew.customSqlSegment}) u " +
             "LEFT JOIN user_role ur ON u.id = ur.user_id " +
             "LEFT JOIN role r ON ur.role_id = r.id AND r.is_deleted = 0 " +
             "GROUP BY u.id ORDER BY u.create_time DESC")
     List<User> selectUserWithRoles(@Param(Constants.WRAPPER) Wrapper<User> queryWrapper);
 
-    @Select("SELECT u.*, GROUP_CONCAT(r.code) as role_codes, GROUP_CONCAT(r.name) as role_names " +
+    @Select("SELECT u.*, GROUP_CONCAT(r.id) as role_ids, GROUP_CONCAT(r.code) as role_codes, GROUP_CONCAT(r.name) as role_names " +
             "FROM user u " +
             "LEFT JOIN user_role ur ON u.id = ur.user_id " +
             "LEFT JOIN role r ON ur.role_id = r.id " +

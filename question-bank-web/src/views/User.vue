@@ -262,13 +262,8 @@ const handleEdit = (row) => {
   form.status = row.status
   
   form.roleIds = []
-  if (row.roleNames) {
-    const roleNameMap = roleList.value.reduce((acc, role) => {
-      acc[role.name] = role.id
-      return acc
-    }, {})
-    const roleNames = row.roleNames.split(',').map(r => r.trim())
-    form.roleIds = roleNames.filter(name => roleNameMap[name]).map(name => roleNameMap[name])
+  if (row.roleIds) {
+    form.roleIds = row.roleIds.toString().split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id))
   }
   
   dialogVisible.value = true

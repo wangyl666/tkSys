@@ -50,10 +50,25 @@ public class User implements UserDetails {
     @Getter(AccessLevel.NONE)
     @TableField(exist = false)
     private String roleCodes;
+    
+    @TableField(exist = false)
+    private String roleNames;
+    
+    @TableField(exist = false)
+    private String roleIds;
 
     public List<String> getRoleCodes() {
         if (this.roleCodes != null && !this.roleCodes.isEmpty()) {
             return Arrays.asList(this.roleCodes.split(","));
+        }
+        return new ArrayList<>();
+    }
+    
+    public List<Long> getRoleIdList() {
+        if (this.roleIds != null && !this.roleIds.isEmpty()) {
+            return Arrays.stream(this.roleIds.split(","))
+                         .map(Long::parseLong)
+                         .collect(Collectors.toList());
         }
         return new ArrayList<>();
     }
