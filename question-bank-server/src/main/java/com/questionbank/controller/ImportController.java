@@ -19,14 +19,18 @@ public class ImportController {
     private ImportService importService;
 
     @PostMapping("/preview")
-    public Result<ImportPreviewDTO> preview(@RequestParam("file") MultipartFile file) {
-        ImportPreviewDTO preview = importService.previewImport(file);
+    public Result<ImportPreviewDTO> preview(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "subjectId", required = false) Long subjectId) {
+        ImportPreviewDTO preview = importService.previewImport(file, subjectId);
         return Result.success(preview);
     }
 
     @PostMapping("/confirm")
-    public Result<ImportResultDTO> confirm(@RequestBody List<ImportQuestionDTO> questions) {
-        ImportResultDTO result = importService.confirmImport(questions);
+    public Result<ImportResultDTO> confirm(
+            @RequestBody List<ImportQuestionDTO> questions,
+            @RequestParam(value = "subjectId", required = false) Long subjectId) {
+        ImportResultDTO result = importService.confirmImport(questions, subjectId);
         return Result.success(result);
     }
 }
