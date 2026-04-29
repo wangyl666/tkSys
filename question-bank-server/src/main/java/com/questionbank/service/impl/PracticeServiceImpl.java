@@ -255,11 +255,13 @@ public class PracticeServiceImpl implements PracticeService {
             Set<String> userSet = Arrays.stream(userAnswer.split("[,，\\s]+"))
                     .map(String::trim)
                     .filter(StringUtils::hasText)
+                    .map(String::toUpperCase)
                     .collect(Collectors.toSet());
             
             Set<String> correctSet = Arrays.stream(correctAnswer.split("[,，\\s]+"))
                     .map(String::trim)
                     .filter(StringUtils::hasText)
+                    .map(String::toUpperCase)
                     .collect(Collectors.toSet());
             
             return userSet.equals(correctSet);

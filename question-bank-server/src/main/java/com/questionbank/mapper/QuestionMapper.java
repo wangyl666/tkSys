@@ -18,17 +18,15 @@ import java.util.List;
 public interface QuestionMapper extends BaseMapper<Question> {
 
     @Select("SELECT q.*, s.name as subject_name, qt.name as question_type_name, qt.code as question_type_code " +
-            "FROM question q " +
+            "FROM (SELECT * FROM question ${ew.customSqlSegment}) q " +
             "LEFT JOIN subject s ON q.subject_id = s.id AND s.is_deleted = 0 " +
-            "LEFT JOIN question_type qt ON q.question_type_id = qt.id AND qt.is_deleted = 0 " +
-            "WHERE q.is_deleted = 0 ${ew.customSqlSegment}")
+            "LEFT JOIN question_type qt ON q.question_type_id = qt.id AND qt.is_deleted = 0")
     List<Question> selectQuestionWithDetails(@Param(Constants.WRAPPER) Wrapper<Question> queryWrapper);
 
     @Select("SELECT q.*, s.name as subject_name, qt.name as question_type_name, qt.code as question_type_code " +
-            "FROM question q " +
+            "FROM (SELECT * FROM question ${ew.customSqlSegment}) q " +
             "LEFT JOIN subject s ON q.subject_id = s.id AND s.is_deleted = 0 " +
-            "LEFT JOIN question_type qt ON q.question_type_id = qt.id AND qt.is_deleted = 0 " +
-            "WHERE q.is_deleted = 0 ${ew.customSqlSegment}")
+            "LEFT JOIN question_type qt ON q.question_type_id = qt.id AND qt.is_deleted = 0")
     Page<Question> selectQuestionWithDetails(Page<Question> page, @Param(Constants.WRAPPER) Wrapper<Question> queryWrapper);
 
     @SelectProvider(type = QuestionSqlProvider.class, method = "selectQuestionsWithDetailsByIds")
