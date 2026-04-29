@@ -19,16 +19,16 @@ public interface QuestionMapper extends BaseMapper<Question> {
 
     @Select("SELECT q.*, s.name as subject_name, qt.name as question_type_name, qt.code as question_type_code " +
             "FROM question q " +
-            "LEFT JOIN subject s ON q.subject_id = s.id " +
-            "LEFT JOIN question_type qt ON q.question_type_id = qt.id " +
-            "${ew.customSqlSegment}")
+            "LEFT JOIN subject s ON q.subject_id = s.id AND s.is_deleted = 0 " +
+            "LEFT JOIN question_type qt ON q.question_type_id = qt.id AND qt.is_deleted = 0 " +
+            "WHERE q.is_deleted = 0 ${ew.customSqlSegment}")
     List<Question> selectQuestionWithDetails(@Param(Constants.WRAPPER) Wrapper<Question> queryWrapper);
 
     @Select("SELECT q.*, s.name as subject_name, qt.name as question_type_name, qt.code as question_type_code " +
             "FROM question q " +
-            "LEFT JOIN subject s ON q.subject_id = s.id " +
-            "LEFT JOIN question_type qt ON q.question_type_id = qt.id " +
-            "${ew.customSqlSegment}")
+            "LEFT JOIN subject s ON q.subject_id = s.id AND s.is_deleted = 0 " +
+            "LEFT JOIN question_type qt ON q.question_type_id = qt.id AND qt.is_deleted = 0 " +
+            "WHERE q.is_deleted = 0 ${ew.customSqlSegment}")
     Page<Question> selectQuestionWithDetails(Page<Question> page, @Param(Constants.WRAPPER) Wrapper<Question> queryWrapper);
 
     @SelectProvider(type = QuestionSqlProvider.class, method = "selectQuestionsWithDetailsByIds")
@@ -39,8 +39,8 @@ public interface QuestionMapper extends BaseMapper<Question> {
             SQL sql = new SQL()
                     .SELECT("q.*, s.name as subject_name, qt.name as question_type_name, qt.code as question_type_code")
                     .FROM("question q")
-                    .LEFT_OUTER_JOIN("subject s ON q.subject_id = s.id")
-                    .LEFT_OUTER_JOIN("question_type qt ON q.question_type_id = qt.id");
+                    .LEFT_OUTER_JOIN("subject s ON q.subject_id = s.id AND s.is_deleted = 0")
+                    .LEFT_OUTER_JOIN("question_type qt ON q.question_type_id = qt.id AND qt.is_deleted = 0");
             
             if (questionIds != null && !questionIds.isEmpty()) {
                 StringBuilder idList = new StringBuilder();
@@ -48,7 +48,7 @@ public interface QuestionMapper extends BaseMapper<Question> {
                     if (i > 0) idList.append(",");
                     idList.append(questionIds.get(i));
                 }
-                sql.WHERE("q.id IN (" + idList + ")");
+                sql.WHERE("q.is_deleted = 0 AND q.id IN (" + idList + ")");
             } else {
                 sql.WHERE("1=0");
             }
