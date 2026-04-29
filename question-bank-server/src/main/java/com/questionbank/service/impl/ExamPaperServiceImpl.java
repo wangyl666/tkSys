@@ -41,6 +41,7 @@ public class ExamPaperServiceImpl implements ExamPaperService {
         Page<ExamPaper> page = new Page<>(pageNum, pageSize);
         
         LambdaQueryWrapper<ExamPaper> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ExamPaper::getStatus, 1);
         if (subjectId != null) {
             wrapper.eq(ExamPaper::getSubjectId, subjectId);
         }

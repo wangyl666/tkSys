@@ -350,12 +350,15 @@ public class PracticeServiceImpl implements PracticeService {
 
     @Override
     public PracticeRecord getPracticeRecord(Long practiceRecordId) {
-        PracticeRecord record = practiceRecordMapper.selectPracticeRecordWithDetailsById(practiceRecordId);
+        LambdaQueryWrapper<PracticeRecord> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PracticeRecord::getId, practiceRecordId);
         
-        if (record == null) {
+        List<PracticeRecord> records = practiceRecordMapper.selectPracticeRecordWithDetails(wrapper);
+        
+        if (records == null || records.isEmpty()) {
             throw new BusinessException(ResultCode.DATA_NOT_EXIST);
         }
         
-        return record;
+        return records.get(0);
     }
 }
