@@ -22,6 +22,8 @@ public class Question {
     
     private String analysis;
     
+    private Integer score;
+    
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
     
@@ -39,4 +41,16 @@ public class Question {
     
     @TableField(exist = false)
     private String questionTypeCode;
+    
+    @TableField(exist = false)
+    private Long practiceRecordId;
+    
+    @TableField(exist = false)
+    private String userAnswer;
+    
+    @TableField(exist = false)
+    private Integer isCorrect;
+    
+    @TableField(exist = false)
+    private Integer userScore;
 }
