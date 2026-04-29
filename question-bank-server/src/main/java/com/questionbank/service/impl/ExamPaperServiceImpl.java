@@ -41,7 +41,6 @@ public class ExamPaperServiceImpl implements ExamPaperService {
         Page<ExamPaper> page = new Page<>(pageNum, pageSize);
         
         LambdaQueryWrapper<ExamPaper> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ExamPaper::getIsDeleted, 0);
         if (subjectId != null) {
             wrapper.eq(ExamPaper::getSubjectId, subjectId);
         }
@@ -56,8 +55,7 @@ public class ExamPaperServiceImpl implements ExamPaperService {
     @Override
     public ExamPaper getById(Long id) {
         LambdaQueryWrapper<ExamPaper> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ExamPaper::getIsDeleted, 0)
-               .eq(ExamPaper::getId, id);
+        wrapper.eq(ExamPaper::getId, id);
         List<ExamPaper> papers = examPaperMapper.selectExamPaperWithDetails(wrapper);
         if (papers == null || papers.isEmpty()) {
             throw new BusinessException(ResultCode.DATA_NOT_EXIST);
