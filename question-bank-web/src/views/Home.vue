@@ -57,7 +57,7 @@
       </el-row>
 
       <el-row :gutter="20" class="stats-row">
-        <el-col :span="6">
+        <el-col :span="8">
           <el-card shadow="hover" class="stat-card">
             <div class="stat-content">
               <div class="stat-icon practice-icon">
@@ -70,7 +70,7 @@
             </div>
           </el-card>
         </el-col>
-        <el-col :span="6">
+        <el-col :span="8">
           <el-card shadow="hover" class="stat-card">
             <div class="stat-content">
               <div class="stat-icon exam-icon">
@@ -83,7 +83,7 @@
             </div>
           </el-card>
         </el-col>
-        <el-col :span="6" :offset="6">
+        <el-col :span="8">
           <el-card shadow="hover" class="stat-card">
             <div class="stat-content">
               <div class="stat-icon avg-icon">
@@ -146,6 +146,52 @@
                   <div class="type-stat-header">
                     <el-tag :type="getQuestionTypeTag(stat.questionTypeCode)" size="large">
                       {{ stat.questionTypeName }}
+                    </el-tag>
+                  </div>
+                  <div class="type-stat-content">
+                    <div class="type-stat-item">
+                      <span class="type-stat-label">已做题数</span>
+                      <span class="type-stat-value">{{ stat.totalCount }}</span>
+                    </div>
+                    <div class="type-stat-item">
+                      <span class="type-stat-label">正确题数</span>
+                      <span class="type-stat-value correct">{{ stat.correctCount }}</span>
+                    </div>
+                    <div class="type-stat-item">
+                      <span class="type-stat-label">错误题数</span>
+                      <span class="type-stat-value wrong">{{ stat.wrongCount }}</span>
+                    </div>
+                    <div class="type-stat-item">
+                      <span class="type-stat-label">正确率</span>
+                      <span class="type-stat-value rate" :class="getRateClass(stat.accuracyRate)">
+                        {{ stat.accuracyRate }}%
+                      </span>
+                    </div>
+                  </div>
+                  <el-progress 
+                    :percentage="stat.accuracyRate" 
+                    :color="getProgressColor(stat.accuracyRate)"
+                    :stroke-width="8"
+                  />
+                </el-card>
+              </el-col>
+            </el-row>
+          </el-card>
+        </el-col>
+      </el-row>
+
+      <el-row :gutter="20" v-if="studentSubjectStats.length > 0">
+        <el-col :span="24">
+          <el-card class="section-card">
+            <template #header>
+              <span class="section-title">科目统计</span>
+            </template>
+            <el-row :gutter="20">
+              <el-col :span="8" v-for="(stat, index) in studentSubjectStats" :key="index">
+                <el-card class="type-stat-card" shadow="hover">
+                  <div class="type-stat-header">
+                    <el-tag type="primary" size="large">
+                      {{ stat.subjectName }}
                     </el-tag>
                   </div>
                   <div class="type-stat-content">
@@ -334,6 +380,7 @@ const stats = ref({
 const recentQuestions = ref([])
 const subjectStats = ref([])
 const questionTypeStats = ref([])
+const studentSubjectStats = ref([])
 
 const goTo = (path) => {
   router.push(path)
@@ -379,6 +426,7 @@ const loadStudentStats = async () => {
       stats.value.examCount = res.data.examCount || 0
       stats.value.avgScore = res.data.avgScore || 0
       questionTypeStats.value = res.data.questionTypeStats || []
+      studentSubjectStats.value = res.data.subjectStats || []
     }
   } catch (error) {
     console.error('加载学生统计失败:', error)

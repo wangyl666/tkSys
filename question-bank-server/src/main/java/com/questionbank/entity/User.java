@@ -48,6 +48,7 @@ public class User implements UserDetails {
     private List<Role> roles = new ArrayList<>();
     
     @Getter(AccessLevel.NONE)
+    @TableField(exist = false)
     private String roleCodes;
 
     public List<String> getRoleCodes() {

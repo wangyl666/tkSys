@@ -13,4 +13,5 @@ public class UserStatsDTO {
     private Long examCount;
     private Double avgScore;
     private List<QuestionTypeStatsDTO> questionTypeStats;
+    private List<SubjectStatsDTO> subjectStats;
 }

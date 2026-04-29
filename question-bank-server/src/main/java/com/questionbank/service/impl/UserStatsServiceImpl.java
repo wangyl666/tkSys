@@ -2,6 +2,7 @@ package com.questionbank.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.questionbank.dto.QuestionTypeStatsDTO;
+import com.questionbank.dto.SubjectStatsDTO;
 import com.questionbank.dto.UserStatsDTO;
 import com.questionbank.entity.PracticeDetail;
 import com.questionbank.entity.PracticeRecord;
@@ -100,32 +101,32 @@ public class UserStatsServiceImpl implements UserStatsService {
             stats.setAvgScore(0.0);
         }
         
-        List<QuestionTypeStatsDTO> practiceStats = practiceDetailMapper.selectPracticeStatsByQuestionType(userId);
-        List<QuestionTypeStatsDTO> examStats = studentExamAnswerMapper.selectExamStatsByQuestionType(userId);
+        List<QuestionTypeStatsDTO> practiceTypeStats = practiceDetailMapper.selectPracticeStatsByQuestionType(userId);
+        List<QuestionTypeStatsDTO> examTypeStats = studentExamAnswerMapper.selectExamStatsByQuestionType(userId);
         
-        Map<Long, QuestionTypeStatsDTO> mergedStats = new HashMap<>();
+        Map<Long, QuestionTypeStatsDTO> mergedTypeStats = new HashMap<>();
         
-        if (practiceStats != null && !practiceStats.isEmpty()) {
-            for (QuestionTypeStatsDTO stat : practiceStats) {
-                mergedStats.put(stat.getQuestionTypeId(), stat);
+        if (practiceTypeStats != null && !practiceTypeStats.isEmpty()) {
+            for (QuestionTypeStatsDTO stat : practiceTypeStats) {
+                mergedTypeStats.put(stat.getQuestionTypeId(), stat);
             }
         }
         
-        if (examStats != null && !examStats.isEmpty()) {
-            for (QuestionTypeStatsDTO examStat : examStats) {
-                QuestionTypeStatsDTO existing = mergedStats.get(examStat.getQuestionTypeId());
+        if (examTypeStats != null && !examTypeStats.isEmpty()) {
+            for (QuestionTypeStatsDTO examStat : examTypeStats) {
+                QuestionTypeStatsDTO existing = mergedTypeStats.get(examStat.getQuestionTypeId());
                 if (existing != null) {
                     existing.setTotalCount(existing.getTotalCount() + examStat.getTotalCount());
                     existing.setCorrectCount(existing.getCorrectCount() + examStat.getCorrectCount());
                     existing.setWrongCount(existing.getWrongCount() + examStat.getWrongCount());
                 } else {
-                    mergedStats.put(examStat.getQuestionTypeId(), examStat);
+                    mergedTypeStats.put(examStat.getQuestionTypeId(), examStat);
                 }
             }
         }
         
         List<QuestionTypeStatsDTO> questionTypeStats = new ArrayList<>();
-        for (QuestionTypeStatsDTO stat : mergedStats.values()) {
+        for (QuestionTypeStatsDTO stat : mergedTypeStats.values()) {
             if (stat.getTotalCount() > 0) {
                 double accuracy = (double) stat.getCorrectCount() / stat.getTotalCount() * 100;
                 stat.setAccuracyRate(Math.round(accuracy * 100.0) / 100.0);
@@ -143,6 +144,50 @@ public class UserStatsServiceImpl implements UserStatsService {
         });
         
         stats.setQuestionTypeStats(questionTypeStats);
+        
+        List<SubjectStatsDTO> practiceSubjectStats = practiceDetailMapper.selectPracticeStatsBySubject(userId);
+        List<SubjectStatsDTO> examSubjectStats = studentExamAnswerMapper.selectExamStatsBySubject(userId);
+        
+        Map<Long, SubjectStatsDTO> mergedSubjectStats = new HashMap<>();
+        
+        if (practiceSubjectStats != null && !practiceSubjectStats.isEmpty()) {
+            for (SubjectStatsDTO stat : practiceSubjectStats) {
+                mergedSubjectStats.put(stat.getSubjectId(), stat);
+            }
+        }
+        
+        if (examSubjectStats != null && !examSubjectStats.isEmpty()) {
+            for (SubjectStatsDTO examStat : examSubjectStats) {
+                SubjectStatsDTO existing = mergedSubjectStats.get(examStat.getSubjectId());
+                if (existing != null) {
+                    existing.setTotalCount(existing.getTotalCount() + examStat.getTotalCount());
+                    existing.setCorrectCount(existing.getCorrectCount() + examStat.getCorrectCount());
+                    existing.setWrongCount(existing.getWrongCount() + examStat.getWrongCount());
+                } else {
+                    mergedSubjectStats.put(examStat.getSubjectId(), examStat);
+                }
+            }
+        }
+        
+        List<SubjectStatsDTO> subjectStats = new ArrayList<>();
+        for (SubjectStatsDTO stat : mergedSubjectStats.values()) {
+            if (stat.getTotalCount() > 0) {
+                double accuracy = (double) stat.getCorrectCount() / stat.getTotalCount() * 100;
+                stat.setAccuracyRate(Math.round(accuracy * 100.0) / 100.0);
+            } else {
+                stat.setAccuracyRate(0.0);
+            }
+            subjectStats.add(stat);
+        }
+        
+        subjectStats.sort((a, b) -> {
+            if (a.getSubjectId() == null || b.getSubjectId() == null) {
+                return 0;
+            }
+            return a.getSubjectId().compareTo(b.getSubjectId());
+        });
+        
+        stats.setSubjectStats(subjectStats);
         
         return stats;
     }
