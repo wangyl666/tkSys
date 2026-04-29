@@ -1,18 +1,23 @@
 package com.questionbank.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.questionbank.dto.QuestionTypeStatsDTO;
 import com.questionbank.dto.UserStatsDTO;
 import com.questionbank.entity.PracticeDetail;
 import com.questionbank.entity.PracticeRecord;
 import com.questionbank.entity.StudentExamRecord;
 import com.questionbank.mapper.PracticeDetailMapper;
 import com.questionbank.mapper.PracticeRecordMapper;
+import com.questionbank.mapper.StudentExamAnswerMapper;
 import com.questionbank.mapper.StudentExamRecordMapper;
 import com.questionbank.service.UserStatsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class UserStatsServiceImpl implements UserStatsService {
@@ -25,6 +30,9 @@ public class UserStatsServiceImpl implements UserStatsService {
 
     @Autowired
     private StudentExamRecordMapper studentExamRecordMapper;
+
+    @Autowired
+    private StudentExamAnswerMapper studentExamAnswerMapper;
 
     @Override
     public UserStatsDTO getUserStats(Long userId) {
@@ -91,6 +99,50 @@ public class UserStatsServiceImpl implements UserStatsService {
         } else {
             stats.setAvgScore(0.0);
         }
+        
+        List<QuestionTypeStatsDTO> practiceStats = practiceDetailMapper.selectPracticeStatsByQuestionType(userId);
+        List<QuestionTypeStatsDTO> examStats = studentExamAnswerMapper.selectExamStatsByQuestionType(userId);
+        
+        Map<Long, QuestionTypeStatsDTO> mergedStats = new HashMap<>();
+        
+        if (practiceStats != null && !practiceStats.isEmpty()) {
+            for (QuestionTypeStatsDTO stat : practiceStats) {
+                mergedStats.put(stat.getQuestionTypeId(), stat);
+            }
+        }
+        
+        if (examStats != null && !examStats.isEmpty()) {
+            for (QuestionTypeStatsDTO examStat : examStats) {
+                QuestionTypeStatsDTO existing = mergedStats.get(examStat.getQuestionTypeId());
+                if (existing != null) {
+                    existing.setTotalCount(existing.getTotalCount() + examStat.getTotalCount());
+                    existing.setCorrectCount(existing.getCorrectCount() + examStat.getCorrectCount());
+                    existing.setWrongCount(existing.getWrongCount() + examStat.getWrongCount());
+                } else {
+                    mergedStats.put(examStat.getQuestionTypeId(), examStat);
+                }
+            }
+        }
+        
+        List<QuestionTypeStatsDTO> questionTypeStats = new ArrayList<>();
+        for (QuestionTypeStatsDTO stat : mergedStats.values()) {
+            if (stat.getTotalCount() > 0) {
+                double accuracy = (double) stat.getCorrectCount() / stat.getTotalCount() * 100;
+                stat.setAccuracyRate(Math.round(accuracy * 100.0) / 100.0);
+            } else {
+                stat.setAccuracyRate(0.0);
+            }
+            questionTypeStats.add(stat);
+        }
+        
+        questionTypeStats.sort((a, b) -> {
+            if (a.getQuestionTypeId() == null || b.getQuestionTypeId() == null) {
+                return 0;
+            }
+            return a.getQuestionTypeId().compareTo(b.getQuestionTypeId());
+        });
+        
+        stats.setQuestionTypeStats(questionTypeStats);
         
         return stats;
     }

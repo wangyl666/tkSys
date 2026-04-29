@@ -165,7 +165,8 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Timer } from '@element-plus/icons-vue'
-import { getExamPublishQuestions, startStudentExam, submitStudentExam } from '@/api/studentExam'
+import { startStudentExam, submitStudentExam } from '@/api/studentExam'
+import { getExamPublishQuestions } from '@/api/examPublish'
 
 const route = useRoute()
 const router = useRouter()

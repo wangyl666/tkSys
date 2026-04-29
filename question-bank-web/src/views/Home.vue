@@ -133,6 +133,52 @@
           </el-card>
         </el-col>
       </el-row>
+
+      <el-row :gutter="20" v-if="questionTypeStats.length > 0">
+        <el-col :span="24">
+          <el-card class="section-card">
+            <template #header>
+              <span class="section-title">题型统计</span>
+            </template>
+            <el-row :gutter="20">
+              <el-col :span="8" v-for="(stat, index) in questionTypeStats" :key="index">
+                <el-card class="type-stat-card" shadow="hover">
+                  <div class="type-stat-header">
+                    <el-tag :type="getQuestionTypeTag(stat.questionTypeCode)" size="large">
+                      {{ stat.questionTypeName }}
+                    </el-tag>
+                  </div>
+                  <div class="type-stat-content">
+                    <div class="type-stat-item">
+                      <span class="type-stat-label">已做题数</span>
+                      <span class="type-stat-value">{{ stat.totalCount }}</span>
+                    </div>
+                    <div class="type-stat-item">
+                      <span class="type-stat-label">正确题数</span>
+                      <span class="type-stat-value correct">{{ stat.correctCount }}</span>
+                    </div>
+                    <div class="type-stat-item">
+                      <span class="type-stat-label">错误题数</span>
+                      <span class="type-stat-value wrong">{{ stat.wrongCount }}</span>
+                    </div>
+                    <div class="type-stat-item">
+                      <span class="type-stat-label">正确率</span>
+                      <span class="type-stat-value rate" :class="getRateClass(stat.accuracyRate)">
+                        {{ stat.accuracyRate }}%
+                      </span>
+                    </div>
+                  </div>
+                  <el-progress 
+                    :percentage="stat.accuracyRate" 
+                    :color="getProgressColor(stat.accuracyRate)"
+                    :stroke-width="8"
+                  />
+                </el-card>
+              </el-col>
+            </el-row>
+          </el-card>
+        </el-col>
+      </el-row>
     </template>
 
     <template v-else>
@@ -287,6 +333,7 @@ const stats = ref({
 
 const recentQuestions = ref([])
 const subjectStats = ref([])
+const questionTypeStats = ref([])
 
 const goTo = (path) => {
   router.push(path)
@@ -295,6 +342,29 @@ const goTo = (path) => {
 const formatTime = (time) => {
   if (!time) return ''
   return new Date(time).toLocaleString('zh-CN')
+}
+
+const getQuestionTypeTag = (code) => {
+  const tagMap = {
+    'SINGLE_CHOICE': 'primary',
+    'MULTIPLE_CHOICE': 'success',
+    'TRUE_FALSE': 'warning',
+    'SHORT_ANSWER': 'info',
+    'FILL_BLANK': 'danger'
+  }
+  return tagMap[code] || 'info'
+}
+
+const getRateClass = (rate) => {
+  if (rate >= 80) return 'excellent'
+  if (rate >= 60) return 'good'
+  return 'poor'
+}
+
+const getProgressColor = (rate) => {
+  if (rate >= 80) return '#67c23a'
+  if (rate >= 60) return '#e6a23c'
+  return '#f56c6c'
 }
 
 const loadStudentStats = async () => {
@@ -308,6 +378,7 @@ const loadStudentStats = async () => {
       stats.value.totalPractices = res.data.totalPractices || 0
       stats.value.examCount = res.data.examCount || 0
       stats.value.avgScore = res.data.avgScore || 0
+      questionTypeStats.value = res.data.questionTypeStats || []
     }
   } catch (error) {
     console.error('加载学生统计失败:', error)
@@ -480,5 +551,70 @@ onMounted(() => {
 .section-title {
   font-size: 16px;
   font-weight: 600;
+}
+
+.type-stat-card {
+  margin-bottom: 20px;
+  transition: all 0.3s;
+}
+
+.type-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.type-stat-header {
+  margin-bottom: 16px;
+}
+
+.type-stat-content {
+  margin-bottom: 16px;
+}
+
+.type-stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.type-stat-item:last-child {
+  border-bottom: none;
+}
+
+.type-stat-label {
+  font-size: 14px;
+  color: #909399;
+}
+
+.type-stat-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.type-stat-value.correct {
+  color: #67c23a;
+}
+
+.type-stat-value.wrong {
+  color: #f56c6c;
+}
+
+.type-stat-value.rate {
+  font-size: 18px;
+}
+
+.type-stat-value.rate.excellent {
+  color: #67c23a;
+}
+
+.type-stat-value.rate.good {
+  color: #e6a23c;
+}
+
+.type-stat-value.rate.poor {
+  color: #f56c6c;
 }
 </style>

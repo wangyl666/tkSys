@@ -1,6 +1,7 @@
 package com.questionbank.dto;
 
 import lombok.Data;
+import java.util.List;
 
 @Data
 public class UserStatsDTO {
@@ -11,4 +12,5 @@ public class UserStatsDTO {
     private Long totalPractices;
     private Long examCount;
     private Double avgScore;
+    private List<QuestionTypeStatsDTO> questionTypeStats;
 }
