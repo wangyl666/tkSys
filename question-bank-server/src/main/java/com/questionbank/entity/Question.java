@@ -44,4 +44,13 @@ public class Question {
     
     @TableField(exist = false)
     private Long practiceRecordId;
+    
+    @TableField(exist = false)
+    private String userAnswer;
+    
+    @TableField(exist = false)
+    private Integer isCorrect;
+    
+    @TableField(exist = false)
+    private Integer userScore;
 }
