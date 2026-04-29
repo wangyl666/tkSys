@@ -5,6 +5,36 @@
         <span class="card-title">导入题目</span>
       </template>
       
+      <el-form :inline="true" class="subject-select-form" style="margin-bottom: 20px;">
+        <el-form-item label="选择科目" required>
+          <el-select
+            v-model="selectedSubjectId"
+            placeholder="请先选择导入的科目"
+            style="width: 300px"
+            clearable
+          >
+            <el-option
+              v-for="item in subjectList"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-alert
+            type="info"
+            :closable="false"
+            show-icon
+            style="max-width: 400px"
+          >
+            <template #title>
+              导入的题目将默认归属到所选科目
+            </template>
+          </el-alert>
+        </el-form-item>
+      </el-form>
+      
       <el-upload
         ref="uploadRef"
         class="upload-demo"
@@ -12,7 +42,7 @@
         :auto-upload="false"
         :on-change="handleFileChange"
         :limit="1"
-        accept=".docx"
+        accept=".docx,.pdf"
         :on-exceed="handleExceed"
       >
         <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
@@ -21,7 +51,7 @@
         </div>
         <template #tip>
           <div class="el-upload__tip">
-            仅支持 .docx 格式的Word文件，文件大小不超过10MB
+            支持 .docx 格式的Word文件和 .pdf 格式的PDF文件，文件大小不超过20MB
           </div>
         </template>
       </el-upload>
@@ -37,12 +67,12 @@
 
     <el-card class="format-card">
       <template #header>
-        <span class="card-title">Word格式说明</span>
+        <span class="card-title">文件格式说明</span>
       </template>
       
       <el-alert type="info" :closable="false" style="margin-bottom: 20px;">
         <template #title>
-          请按照以下格式编写Word文档
+          Word文档和PDF文件都需要按照以下格式编写
         </template>
       </el-alert>
       
@@ -193,10 +223,11 @@ D. 9
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { UploadFilled } from '@element-plus/icons-vue'
 import { previewImport, confirmImport } from '@/api/question'
+import { getSubjectList } from '@/api/subject'
 
 const uploadRef = ref(null)
 const currentFile = ref(null)
@@ -211,6 +242,9 @@ const importResult = ref({
   failDetails: []
 })
 
+const subjectList = ref([])
+const selectedSubjectId = ref(null)
+
 const subjectStats = computed(() => {
   if (!previewData.value?.subjectCounts) return []
   return Object.entries(previewData.value.subjectCounts).map(([name, count]) => ({ name, count }))
@@ -223,12 +257,15 @@ const typeStats = computed(() => {
 
 const handleFileChange = (file) => {
   const name = file.name.toLowerCase()
-  if (!name.endsWith('.docx')) {
-    ElMessage.error('仅支持 .docx 格式的文件')
+  const isDocx = name.endsWith('.docx')
+  const isPdf = name.endsWith('.pdf')
+  
+  if (!isDocx && !isPdf) {
+    ElMessage.error('仅支持 .docx 格式的Word文件和 .pdf 格式的PDF文件')
     return
   }
-  if (file.size > 10 * 1024 * 1024) {
-    ElMessage.error('文件大小不能超过10MB')
+  if (file.size > 20 * 1024 * 1024) {
+    ElMessage.error('文件大小不能超过20MB')
     return
   }
   currentFile.value = file.raw
@@ -245,15 +282,30 @@ const clearFile = () => {
   }
 }
 
+const fetchSubjectList = async () => {
+  try {
+    const res = await getSubjectList()
+    const data = res.data || []
+    subjectList.value = Array.isArray(data) ? data.filter(item => item !== null && item !== undefined) : []
+  } catch (error) {
+    console.error('获取科目列表失败:', error)
+  }
+}
+
 const handlePreview = async () => {
   if (!currentFile.value) {
     ElMessage.warning('请先选择文件')
     return
   }
   
+  if (!selectedSubjectId.value) {
+    ElMessage.warning('请先选择科目')
+    return
+  }
+  
   previewLoading.value = true
   try {
-    const res = await previewImport(currentFile.value)
+    const res = await previewImport(currentFile.value, selectedSubjectId.value)
     previewData.value = res.data
     previewVisible.value = true
   } catch (error) {
@@ -271,7 +323,7 @@ const handleConfirm = async () => {
   
   importLoading.value = true
   try {
-    const res = await confirmImport(previewData.value.questions)
+    const res = await confirmImport(previewData.value.questions, selectedSubjectId.value)
     importResult.value = res.data
     previewVisible.value = false
     resultVisible.value = true
@@ -282,6 +334,10 @@ const handleConfirm = async () => {
     importLoading.value = false
   }
 }
+
+onMounted(() => {
+  fetchSubjectList()
+})
 </script>
 
 <style scoped>

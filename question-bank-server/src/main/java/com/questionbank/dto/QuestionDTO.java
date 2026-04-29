@@ -11,6 +11,7 @@ public class QuestionDTO {
     private String options;
     private String correctAnswer;
     private String analysis;
+    private Integer score;
     private String subjectName;
     private String questionTypeName;
     private String questionTypeCode;
