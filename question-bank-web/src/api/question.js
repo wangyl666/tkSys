@@ -46,9 +46,12 @@ export function deleteQuestionBatch(ids) {
   })
 }
 
-export function previewImport(file) {
+export function previewImport(file, subjectId) {
   const formData = new FormData()
   formData.append('file', file)
+  if (subjectId) {
+    formData.append('subjectId', subjectId)
+  }
   return request({
     url: '/question/import/preview',
     method: 'post',
@@ -57,10 +60,11 @@ export function previewImport(file) {
   })
 }
 
-export function confirmImport(questions) {
+export function confirmImport(questions, subjectId) {
   return request({
     url: '/question/import/confirm',
     method: 'post',
+    params: { subjectId },
     data: questions
   })
 }
