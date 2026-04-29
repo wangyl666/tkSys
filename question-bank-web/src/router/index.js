@@ -40,34 +40,58 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/student-exam',
+    name: 'StudentExam',
+    component: () => import('@/views/StudentExam.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/student-exam/take/:examPublishId',
+    name: 'TakeExam',
+    component: () => import('@/views/TakeExam.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/student-exam/result/:studentExamRecordId',
+    name: 'ExamResult',
+    component: () => import('@/views/ExamResult.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/subject',
     name: 'Subject',
     component: () => import('@/views/Subject.vue'),
-    meta: { requiresAuth: true, requiresAdmin: true }
+    meta: { requiresAuth: true, requiresTeacherOrAdmin: true }
   },
   {
     path: '/question-type',
     name: 'QuestionType',
     component: () => import('@/views/QuestionType.vue'),
-    meta: { requiresAuth: true, requiresAdmin: true }
+    meta: { requiresAuth: true, requiresTeacherOrAdmin: true }
   },
   {
     path: '/question',
     name: 'Question',
     component: () => import('@/views/Question.vue'),
-    meta: { requiresAuth: true, requiresAdmin: true }
+    meta: { requiresAuth: true, requiresTeacherOrAdmin: true }
   },
   {
     path: '/import',
     name: 'Import',
     component: () => import('@/views/Import.vue'),
-    meta: { requiresAuth: true, requiresAdmin: true }
+    meta: { requiresAuth: true, requiresTeacherOrAdmin: true }
   },
   {
     path: '/exam-paper',
     name: 'ExamPaper',
     component: () => import('@/views/ExamPaper.vue'),
-    meta: { requiresAuth: true, requiresAdmin: true }
+    meta: { requiresAuth: true, requiresTeacherOrAdmin: true }
+  },
+  {
+    path: '/exam-publish',
+    name: 'ExamPublish',
+    component: () => import('@/views/ExamPublish.vue'),
+    meta: { requiresAuth: true, requiresTeacherOrAdmin: true }
   },
   {
     path: '/user',
@@ -118,6 +142,11 @@ router.beforeEach(async (to, from, next) => {
   }
   
   if (to.meta.requiresAdmin && !store.isAdmin) {
+    next('/')
+    return
+  }
+  
+  if (to.meta.requiresTeacherOrAdmin && !store.isTeacherOrAdmin) {
     next('/')
     return
   }

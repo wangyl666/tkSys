@@ -52,10 +52,11 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .and()
             .authorizeRequests()
                 .antMatchers("/api/auth/**").permitAll()
-                .antMatchers("/api/subject/**").permitAll()
-                .antMatchers("/api/question-type/**").permitAll()
+                .antMatchers("/api/subject/list").permitAll()
+                .antMatchers("/api/question-type/list").permitAll()
                 .antMatchers("/api/question/page").permitAll()
                 .antMatchers("/api/question/{id}").permitAll()
+                .antMatchers("/api/exam-publish/published/**").permitAll()
                 .anyRequest().authenticated()
             .and()
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

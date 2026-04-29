@@ -206,20 +206,83 @@ CREATE TABLE `wrong_question` (
   KEY `idx_is_mastered` (`is_mastered`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='错题本表';
 
+-- 考试发布表
+DROP TABLE IF EXISTS `exam_publish`;
+CREATE TABLE `exam_publish` (
+  `id` BIGINT(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `exam_paper_id` BIGINT(20) NOT NULL COMMENT '试卷ID',
+  `title` VARCHAR(200) NOT NULL COMMENT '考试标题',
+  `description` VARCHAR(1000) DEFAULT NULL COMMENT '考试描述',
+  `start_time` DATETIME DEFAULT NULL COMMENT '考试开始时间',
+  `end_time` DATETIME DEFAULT NULL COMMENT '考试结束时间',
+  `duration` INT DEFAULT 60 COMMENT '考试时长（分钟）',
+  `status` TINYINT(1) DEFAULT 0 COMMENT '状态（0:未发布，1:已发布，2:已结束）',
+  `publish_user_id` BIGINT(20) NOT NULL COMMENT '发布人ID',
+  `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `is_deleted` TINYINT(1) DEFAULT 0 COMMENT '逻辑删除标志',
+  PRIMARY KEY (`id`),
+  KEY `idx_exam_paper_id` (`exam_paper_id`),
+  KEY `idx_publish_user_id` (`publish_user_id`),
+  KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='考试发布表';
+
+-- 学生考试记录表
+DROP TABLE IF EXISTS `student_exam_record`;
+CREATE TABLE `student_exam_record` (
+  `id` BIGINT(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `exam_publish_id` BIGINT(20) NOT NULL COMMENT '考试发布ID',
+  `student_id` BIGINT(20) NOT NULL COMMENT '学生ID',
+  `question_count` INT DEFAULT 0 COMMENT '题目总数',
+  `correct_count` INT DEFAULT 0 COMMENT '正确数量',
+  `score` INT DEFAULT 0 COMMENT '得分',
+  `total_score` INT DEFAULT 100 COMMENT '总分',
+  `start_time` DATETIME DEFAULT NULL COMMENT '开始时间',
+  `submit_time` DATETIME DEFAULT NULL COMMENT '提交时间',
+  `status` TINYINT(1) DEFAULT 0 COMMENT '状态（0:未开始，1:进行中，2:已提交）',
+  `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_exam_student` (`exam_publish_id`, `student_id`),
+  KEY `idx_exam_publish_id` (`exam_publish_id`),
+  KEY `idx_student_id` (`student_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='学生考试记录表';
+
+-- 学生考试答案表
+DROP TABLE IF EXISTS `student_exam_answer`;
+CREATE TABLE `student_exam_answer` (
+  `id` BIGINT(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `student_exam_record_id` BIGINT(20) NOT NULL COMMENT '学生考试记录ID',
+  `question_id` BIGINT(20) NOT NULL COMMENT '题目ID',
+  `user_answer` TEXT DEFAULT NULL COMMENT '用户答案',
+  `is_correct` TINYINT(1) DEFAULT 0 COMMENT '是否正确（0:错误，1:正确）',
+  `score` INT DEFAULT 0 COMMENT '得分',
+  `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_student_exam_record_id` (`student_exam_record_id`),
+  KEY `idx_question_id` (`question_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='学生考试答案表';
+
 -- 初始化角色数据
 INSERT INTO `role` (`name`, `code`, `description`) VALUES
 ('管理员', 'ADMIN', '拥有系统全部权限'),
-('普通用户', 'USER', '只能进行答题练习');
+('教师', 'TEACHER', '可以管理题库、创建试卷、发布考试'),
+('学生', 'STUDENT', '只能进行答题练习和参加考试');
 
 -- 初始化管理员用户（密码: 123456）
 INSERT INTO `user` (`username`, `password`, `nickname`, `email`, `status`) VALUES
 ('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5E', '系统管理员', 'admin@example.com', 1);
 
--- 初始化普通用户（密码: 123456）
+-- 初始化教师用户（密码: 123456）
 INSERT INTO `user` (`username`, `password`, `nickname`, `email`, `status`) VALUES
-('user', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5E', '普通用户', 'user@example.com', 1);
+('teacher', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5E', '张老师', 'teacher@example.com', 1);
+
+-- 初始化学生用户（密码: 123456）
+INSERT INTO `user` (`username`, `password`, `nickname`, `email`, `status`) VALUES
+('student', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5E', '张三', 'student@example.com', 1);
 
 -- 分配角色
 INSERT INTO `user_role` (`user_id`, `role_id`) VALUES
 (1, 1),
-(2, 2);
+(2, 2),
+(3, 3);

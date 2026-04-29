@@ -11,6 +11,15 @@ export const useAppStore = defineStore('app', {
     isAdmin: (state) => {
       return state.userInfo.roles?.includes('ADMIN') || false
     },
+    isTeacher: (state) => {
+      return state.userInfo.roles?.includes('TEACHER') || false
+    },
+    isStudent: (state) => {
+      return state.userInfo.roles?.includes('STUDENT') || false
+    },
+    isTeacherOrAdmin: (state) => {
+      return state.userInfo.roles?.includes('ADMIN') || state.userInfo.roles?.includes('TEACHER') || false
+    },
     isLoggedIn: (state) => {
       return !!state.token
     }

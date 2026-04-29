@@ -45,7 +45,7 @@ public class ExamPaperController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public Result<Void> save(@Valid @RequestBody ExamPaperDTO examPaperDTO) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         Long userId = getCurrentUserId(authentication);
@@ -54,21 +54,21 @@ public class ExamPaperController {
     }
 
     @PutMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public Result<Void> update(@Valid @RequestBody ExamPaperDTO examPaperDTO) {
         examPaperService.update(examPaperDTO);
         return Result.success();
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public Result<Void> deleteById(@PathVariable Long id) {
         examPaperService.deleteById(id);
         return Result.success();
     }
 
     @PostMapping("/status/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public Result<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
         examPaperService.updateStatus(id, status);
         return Result.success();
